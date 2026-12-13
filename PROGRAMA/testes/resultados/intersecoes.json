@@ -1,6 +1,6 @@
 {
-  "total": 20006,
-  "passed": 20006,
+  "total": 20007,
+  "passed": 20007,
   "failed": 0,
   "groups": {
     "crossing reference": {
@@ -27,6 +27,10 @@
       "pass": 1,
       "fail": 0
     },
+    "collapsed point uncertain": {
+      "pass": 1,
+      "fail": 0
+    },
     "crossing transformed": {
       "pass": 5000,
       "fail": 0
@@ -46,5 +50,21 @@
   },
   "failures": [],
   "seed": "0x13dec027",
-  "environment": "V8 isolado; malhas sintéticas; triagem parcial sem validação independente"
+  "regressions": [
+    {
+      "name": "teste_malhas",
+      "passed": 50009,
+      "failed": 0
+    },
+    {
+      "name": "teste_reparo_malhas",
+      "passed": 15003,
+      "failed": 0
+    }
+  ],
+  "defectBefore": {
+    "uncertain": 0,
+    "possibleContacts": 1
+  },
+  "environment": "V8 isolado; casos sintéticos e inspeção estática do HTML; sem navegador ou validação geométrica independente"
 }

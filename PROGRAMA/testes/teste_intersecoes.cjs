@@ -8,6 +8,7 @@ function test(M,I){
  t("adjacent tetrahedron",()=>{const r=I.scan(M.example());return r.possibleContacts===0&&r.adjacentExcluded===6;});
  t("budget",()=>I.scan([a,crossing,inside],1).truncated);
  t("degenerate uncertain",()=>I.scan([a,face([[1,1,0],[2,2,0],[3,3,0]])]).uncertain===1);
+ t("collapsed point uncertain",()=>I.scan([a,face([[1,1,0],[1,1,0],[1,1,0]])]).uncertain===1);
  let seed=0x13dec027;const r=()=>{seed=(Math.imul(seed,1664525)+1013904223)>>>0;return seed/2**32;};
  for(let i=0;i<5000;i++){const s=.1+r()*100,shift=[r()*100,r()*100,r()*100],perm=[[0,1,2],[2,0,1],[1,2,0]][i%3],tr=f=>face(f.vertices.map(v=>perm.map((k,j)=>s*v[k]+shift[j])));
  t("crossing transformed",()=>I.scan([tr(a),tr(crossing)]).possibleContacts===1);

@@ -4,7 +4,7 @@ function intersectionCore(M){
   const origin=a[0],aa=a.map(v=>sub(v,origin)),bb=b.map(v=>sub(v,origin)),scale=Math.max(...aa.concat(bb).map(norm));
   if(!scale)return "uncertain";
   const A=aa.map(v=>v.map(x=>x/scale)),B=bb.map(v=>v.map(x=>x/scale)),edges=t=>t.map((v,i)=>sub(t[(i+1)%3],v)),ea=edges(A),eb=edges(B),na=cross(ea[0],ea[1]),nb=cross(eb[0],eb[1]);
-  const quality=(n,e)=>norm(n)/Math.max(...e.map(norm))**2;
+  const quality=(n,e)=>{const max=Math.max(...e.map(norm));return max>0?norm(n)/max**2:0;};
   if(quality(na,ea)<1e-10||quality(nb,eb)<1e-10)return "uncertain";
   const axes=[na,nb,...ea.flatMap(x=>eb.map(y=>cross(x,y))),...ea.map(x=>cross(na,x)),...eb.map(x=>cross(nb,x))];
   for(const axis of axes){const n=norm(axis);if(n<1e-15)continue;const u=axis.map(x=>x/n),p=A.map(v=>dot(v,u)),q=B.map(v=>dot(v,u));if(Math.max(...p)<Math.min(...q)-1e-10||Math.max(...q)<Math.min(...p)-1e-10)return "separated";}
