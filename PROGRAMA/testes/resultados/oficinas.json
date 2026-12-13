@@ -1,0 +1,10 @@
+{
+  "total": 10191,
+  "failed": 0,
+  "passed": 10191,
+  "fail": [],
+  "randomized": 10000,
+  "seed": 123456789,
+  "activeModels": 22,
+  "environment": "JavaScript V8 isolado; testes de modelos matemáticos, validação e sessões; sem browser"
+}
