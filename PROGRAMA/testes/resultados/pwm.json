@@ -1,0 +1,77 @@
+{
+  "total": 4008,
+  "passed": 4008,
+  "failed": 0,
+  "groups": {
+    "invalid source": {
+      "pass": 1,
+      "fail": 0
+    },
+    "invalid duty": {
+      "pass": 1,
+      "fail": 0
+    },
+    "invalid period": {
+      "pass": 1,
+      "fail": 0
+    },
+    "invalid reverse step": {
+      "pass": 1,
+      "fail": 0
+    },
+    "zero duty": {
+      "pass": 1,
+      "fail": 0
+    },
+    "full duty matches original": {
+      "pass": 1,
+      "fail": 0
+    },
+    "reverse after interval": {
+      "pass": 1,
+      "fail": 0
+    },
+    "gear combined": {
+      "pass": 1,
+      "fail": 0
+    },
+    "exact period duty": {
+      "pass": 2000,
+      "fail": 0
+    },
+    "independent coupled recurrence": {
+      "pass": 2000,
+      "fail": 0
+    }
+  },
+  "failures": [],
+  "seed": "0x13dec031",
+  "regression": [
+    {
+      "name": "teste_simulacao",
+      "passed": 15014,
+      "failed": 0
+    },
+    {
+      "name": "teste_transiente_rc",
+      "passed": 12009,
+      "failed": 0
+    },
+    {
+      "name": "teste_rlc",
+      "passed": 8004,
+      "failed": 0
+    },
+    {
+      "name": "teste_motor_dc",
+      "passed": 9005,
+      "failed": 0
+    },
+    {
+      "name": "teste_transmissao",
+      "passed": 4006,
+      "failed": 0
+    }
+  ],
+  "environment": "V8 isolado; modelos idealizados e HTML estático; sem navegador, hardware ou SPICE"
+}

@@ -2,6 +2,11 @@
 
 Autor: Douglas Corrêa Cavasso. Desenvolvido com apoio de ferramentas de IA.
 
+## 2026-12-13 — PWM ideal e inversão programada
+- Controle opcional de uma fonte existente no transiente, ciclo ativo 0–100%, 4–1000 intervalos por período, polaridade inicial e inversão após intervalo escolhido. Frequência derivada do passo; tensão média do intervalo preserva duração do pulso inclusive bordas fracionárias. Série registra tensão comandada e fração ativa, com gráficos/CSV, parâmetros no relatório JSON e combinação com transmissão. Sem PWM configurado mantém comportamento anterior.
+- Fonte ideal de quatro quadrantes, desligado = 0 V (não roda livre em circuito aberto). Não é ponte H, não calcula corrente real da bateria, perdas de comutação, EMI ou comportamento de MOSFET. Comparar passos menores; frequência e ondulação dependem da resolução. Sem firmware ou hardware.
+- 4008 novos testes aprovados; 48038 regressões selecionadas aprovadas. Verificações de ciclo ativo, inversão, recorrência eletromecânica independente e transmissão. HTML verificado estaticamente, sem navegador ou SPICE. Relatório PROGRAMA/testes/resultados/pwm.json.
+
 ## 2026-12-13 — transmissão eletromecânica ideal e visualização de eixos
 - Transmissão opcional de um par externo, acoplada a um motor selecionado. Relação n=Zsaída/Zentrada; ângulo e velocidade de saída = -entrada/n; inércia e carga viscosa refletidas = valor/n². O solver recalcula corrente, posição e torque com a carga refletida, não apenas a animação. Série inclui rotação, ângulo, torque de transmissão, energia cinética e potência viscosa de saída. Configuração em JSON e séries CSV; modelo anterior preservado quando não configurado. Par ideal sem perdas, folga, perfil de dente, limite de torque ou colisão. Potência/energia do motor incluem carga refletida; não somar novamente a saída.
 - Painel esquemático SVG usa os ângulos calculados, com seleção de motor, cursor temporal, reprodução e pausa. Não é renderização física 3D. Sem alteração no núcleo original.

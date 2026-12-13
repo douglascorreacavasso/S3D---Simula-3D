@@ -260,7 +260,7 @@ const S3D_GUIDES={
     [
       "plot",
       "Leia os gráficos",
-      "Após simular RC, RLC, motor DC ou térmico, o gráfico mostra a série temporal. No exemplo motor DC, selecione rpm, ângulo em radianos, torque ou energia. Ative a transmissão opcional, informe dentes, inércia e carga de saída e simule novamente. O painel Movimento calculado permite percorrer amostras, reproduzir e pausar os eixos; não é uma simulação física 3D."
+      "Após simular RC, RLC, motor DC ou térmico, o gráfico mostra a série temporal. No exemplo motor DC, selecione rpm, ângulo em radianos, torque ou energia. Ative PWM para variar o ciclo ativo da fonte e inverter a direção em um intervalo escolhido. A tensão desligada é zero, não circuito aberto. Ative a transmissão opcional, informe dentes, inércia e carga de saída e simule novamente. O painel Movimento calculado permite percorrer amostras, reproduzir e pausar os eixos; não é uma simulação física 3D."
     ],
     [
       "save",
