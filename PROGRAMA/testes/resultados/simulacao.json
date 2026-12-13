@@ -56,5 +56,32 @@
     }
   ],
   "initialAttempt": "15013/15014; teste de delimitador usava ':' proibido na pinagem. Corrigido o teste para verificar rejeição; núcleo original preservado.",
-  "environment": "JavaScript V8 isolado; modelos numéricos e dados, sem navegador ou hardware"
+  "environment": "JavaScript V8 isolado; modelos numéricos e dados, sem navegador ou hardware",
+  "staticChecks": [
+    {
+      "path": "PROGRAMA/web/simulacao/index.html",
+      "scripts": 1,
+      "ids": 16
+    },
+    {
+      "path": "index.html",
+      "scripts": 1,
+      "ids": 3
+    },
+    {
+      "path": "PROGRAMA/web/projeto/index.html",
+      "scripts": 1,
+      "ids": 25
+    },
+    {
+      "path": "PROGRAMA/web/oficinas/index.html",
+      "scripts": 1,
+      "ids": 33
+    },
+    {
+      "path": "PROGRAMA/web/oficina_circuitos/index.html",
+      "scripts": 1,
+      "ids": 20
+    }
+  ]
 }

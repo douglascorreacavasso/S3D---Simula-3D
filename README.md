@@ -6,6 +6,8 @@
 
 ## Português (Brasil)
 
+- [Simulações numéricas experimentais](PROGRAMA/web/simulacao/index.html): DC de circuitos resistivos montados, RC parametrizado e controle térmico; sem emulação de MCU.
+
 - [Mini-oficinas experimentais](PROGRAMA/web/oficinas/index.html): catálogo das 41 áreas, ferramentas matemáticas iniciais, sessão compartilhada e relatório. Não são 41 simuladores completos.
 
 Bancada local de invenções tecnológicas: eletrônica, microcontroladores, construção mecânica, simulação 3D, dispositivos e aprendizagem. A ROBOFICINA é a oficina especializada em robôs; o S3D tem escopo mais amplo. O programa recebido declara reaproveitamento do núcleo comum de robótica.
