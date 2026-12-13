@@ -1,0 +1,38 @@
+{
+  "total": 15003,
+  "passed": 15003,
+  "failed": 0,
+  "groups": {
+    "all degenerate refused": {
+      "pass": 1,
+      "fail": 0
+    },
+    "nonmanifold not oriented": {
+      "pass": 1,
+      "fail": 0
+    },
+    "holes remain explicit": {
+      "pass": 1,
+      "fail": 0
+    },
+    "clean and preserve source": {
+      "pass": 5000,
+      "fail": 0
+    },
+    "orientation": {
+      "pass": 5000,
+      "fail": 0
+    },
+    "ASCII roundtrip": {
+      "pass": 5000,
+      "fail": 0
+    }
+  },
+  "failures": [],
+  "seed": 12361213,
+  "regression": {
+    "passed": 50009,
+    "failed": 0
+  },
+  "environment": "V8 isolado; malhas sintéticas, sem navegador"
+}

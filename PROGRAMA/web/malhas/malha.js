@@ -39,6 +39,23 @@ function meshCore(){
   return {format:"s3d.mesh-audit",version:1,triangles:faces.length,uniqueVertices:vertices.length,validTriangles:valid.length,degenerate,duplicate,boundaryEdges:boundary,nonManifoldEdges:nonManifold,nonManifoldVertices,windingConflicts:winding,normalMismatch,zeroNormals,components:cs,dimensions:max.map((v,i)=>v-min[i]),surfaceArea:area,closedTopology,inwardOrZeroComponents:closedTopology?cs.filter(c=>c.signedVolume<=0).length:null,selfIntersections:"not-tested",fabricationReady:false,limitations:"União por igualdade exata. Unidades STL não definidas. Área exclui degeneradas e duplicadas. Volume assinado diagnóstico. Sem autointerseção, quase-degeneração, espessura ou encaixe físico."};
  }
  function example(){const v=[[0,0,0],[1,0,0],[0,1,0],[0,0,1]];return [[0,2,1],[0,1,3],[0,3,2],[1,2,3]].map(ids=>{const vertices=ids.map(i=>v[i].slice());return {vertices,normal:cross(sub(vertices[1],vertices[0]),sub(vertices[2],vertices[0]))};});}
- return {parse,inspect,example};
+ function repair(faces){
+  const before=inspect(faces),seen=new Set(),clean=[];let removed=0;
+  for(const f of faces){const vs=f.vertices.map(v=>v.slice()),keys=vs.map(v=>JSON.stringify(v)),n=cross(sub(vs[1],vs[0]),sub(vs[2],vs[0])),length=Math.hypot(...n),key=JSON.stringify(keys.slice().sort());
+   if(new Set(keys).size!==3||length===0||seen.has(key)){removed++;continue;}
+   seen.add(key);clean.push({vertices:vs,normal:n.map(x=>x/length)});
+  }
+  if(!clean.length)throw Error("Nenhuma face válida para exportar.");
+  const edges=new Map();for(const [i,f] of clean.entries()){const vs=f.vertices.map(v=>JSON.stringify(v));for(let j=0;j<3;j++){const a=vs[j],b=vs[(j+1)%3],key=JSON.stringify([a,b].sort());if(!edges.has(key))edges.set(key,[]);edges.get(key).push({i,dir:a<b?1:-1});}}
+  const adj=clean.map(()=>[]);for(const e of edges.values())if(e.length===2){const [a,b]=e;adj[a.i].push([b.i,a.dir===b.dir]);adj[b.i].push([a.i,a.dir===b.dir]);}
+  const topology=inspect(clean),flips=Array(clean.length).fill(null);let conflict=false,flipped=0;
+  if(!topology.nonManifoldEdges&&!topology.nonManifoldVertices){
+   for(let i=0;i<clean.length;i++){if(flips[i]!==null)continue;flips[i]=false;const stack=[i];while(stack.length){const a=stack.pop();for(const [b,opposite] of adj[a]){const expected=flips[a]!==opposite;if(flips[b]===null){flips[b]=expected;stack.push(b);}else if(flips[b]!==expected)conflict=true;}}}
+   if(!conflict)for(let i=0;i<clean.length;i++)if(flips[i]){const f=clean[i];[f.vertices[1],f.vertices[2]]=[f.vertices[2],f.vertices[1]];f.normal=f.normal.map(x=>-x);flipped++;}
+  }
+  return {faces:clean,before,after:inspect(clean),removed,flipped,orientationSkipped:conflict||!!topology.nonManifoldEdges||!!topology.nonManifoldVertices,limitations:"Remove duplicatas exatas e degeneradas; recalcula normais e tenta orientar faces vizinhas. Não fecha buracos, não corrige autointerseção, não determina interior de cavidades nem certifica fabricação."};
+ }
+ function exportAscii(faces){inspect(faces);return "solid s3d_reparado\n"+faces.map(f=>"facet normal "+f.normal.join(" ")+"\nouter loop\n"+f.vertices.map(v=>"vertex "+v.join(" ")).join("\n")+"\nendloop\nendfacet").join("\n")+"\nendsolid s3d_reparado\n";}
+ return {parse,inspect,example,repair,exportAscii};
 }
 if(typeof module!=='undefined')module.exports=meshCore;
