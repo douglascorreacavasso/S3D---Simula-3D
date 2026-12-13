@@ -1,0 +1,48 @@
+function simulationCore(C,P){
+ const bounded=(x,n,a,b)=>{if(typeof x!=="number"||!Number.isFinite(x)||x<a||x>b)throw Error("Valor inválido: "+n);return x;};
+ function value(s,type){
+  const m=/^\s*(\d+(?:[.,]\d+)?(?:[eE][+-]?\d+)?)\s*(k|K|M|m|u|µ|n)?\s*(Ω|ohms?|V)?\s*$/.exec(s);
+  if(!m)throw Error("Valor não reconhecido: "+s);
+  const unit=m[3]||"",factors={"":1,k:1e3,K:1e3,M:1e6,m:1e-3,u:1e-6,µ:1e-6,n:1e-9};
+  if((type==="resistor"&&unit&&!/^(Ω|ohms?)$/.test(unit))||(type==="battery"&&unit!=="V"&&unit!==""))throw Error("Unidade incompatível: "+s);
+  return bounded(Number(m[1].replace(",","."))*factors[m[2]||""],type,type==="resistor"?.001:0,type==="resistor"?1e9:1000);
+ }
+ function linear(A,b){
+  const n=b.length,rows=A.map((r,i)=>[...r,b[i]]);
+  for(let k=0;k<n;k++){let pivot=k,best=0;
+   for(let i=k;i<n;i++){const scale=Math.max(...rows[i].slice(k,n).map(Math.abs)),ratio=scale?Math.abs(rows[i][k])/scale:0;if(ratio>best){best=ratio;pivot=i;}}
+   if(best<1e-12||Math.abs(rows[pivot][k])<1e-15)throw Error("Sistema singular ou mal condicionado.");
+   [rows[k],rows[pivot]]=[rows[pivot],rows[k]];
+   for(let i=k+1;i<n;i++){const f=rows[i][k]/rows[k][k];rows[i][k]=0;for(let j=k+1;j<=n;j++)rows[i][j]-=f*rows[k][j];}
+  }
+  const x=Array(n).fill(0);for(let i=n-1;i>=0;i--){let s=rows[i][n];for(let j=i+1;j<n;j++)s-=rows[i][j]*x[j];x[i]=s/rows[i][i];}
+  if(x.some(v=>!Number.isFinite(v)))throw Error("Resultado não finito.");
+  for(let i=0;i<n;i++){const terms=A[i].map((v,j)=>v*x[j]);if(Math.abs(terms.reduce((s,v)=>s+v,0)-b[i])>1e-8*Math.max(1,Math.abs(b[i]),terms.reduce((s,v)=>s+Math.abs(v),0)))throw Error("Resíduo numérico excessivo.");}return x;
+ }
+ function dc(project){
+  const p=P.read(project),d=p.circuit,net=C.networks(d),lookup=new Map();
+  net.nets.forEach((group,i)=>group.forEach(k=>lookup.set(k,i)));
+  const unsupported=d.parts.filter(x=>!["resistor","battery","breadboard"].includes(x.type));
+  if(unsupported.length)throw Error("Modelo DC não disponível para: "+unsupported.map(x=>x.id+" "+x.name).join(", "));
+  const branches=d.parts.filter(x=>x.type!=="breadboard").map(x=>({id:x.id,type:x.type,a:lookup.get(C.key(x.id,x.type==="battery"?"+":"1")),b:lookup.get(C.key(x.id,x.type==="battery"?"-":"2")),value:value(x.value,x.type)}));
+  const sources=branches.filter(x=>x.type==="battery");if(!sources.length)throw Error("Adicione uma fonte DC.");if(sources.some(x=>x.a===x.b))throw Error("Fonte em curto direto.");
+  const ref=sources[0].b,active=[...new Set(branches.flatMap(x=>[x.a,x.b]))].sort((a,b)=>a-b);
+  if(active.length+sources.length>150)throw Error("Limite experimental de 150 incógnitas.");
+  const reach=new Set([ref]);let changed=true;while(changed){changed=false;for(const x of branches){if(reach.has(x.a)&&!reach.has(x.b)){reach.add(x.b);changed=true;}if(reach.has(x.b)&&!reach.has(x.a)){reach.add(x.a);changed=true;}}}
+  if(active.some(x=>!reach.has(x)))throw Error("Ramo flutuante ou desconectado.");
+  const nodes=active.filter(x=>x!==ref),idx=new Map(nodes.map((x,i)=>[x,i])),n=nodes.length+sources.length,A=Array.from({length:n},()=>Array(n).fill(0)),b=Array(n).fill(0);
+  const stamp=(i,j,v)=>{if(i!==undefined&&j!==undefined)A[i][j]+=v;};
+  for(const x of branches.filter(x=>x.type==="resistor")){const i=idx.get(x.a),j=idx.get(x.b),g=1/x.value;stamp(i,i,g);stamp(j,j,g);stamp(i,j,-g);stamp(j,i,-g);}
+  sources.forEach((x,k)=>{const i=idx.get(x.a),j=idx.get(x.b),s=nodes.length+k;stamp(i,s,1);stamp(j,s,-1);stamp(s,i,1);stamp(s,j,-1);b[s]=x.value;});
+  const sol=linear(A,b),voltage=i=>i===ref?0:sol[idx.get(i)],si=new Map(sources.map((x,i)=>[x.id,nodes.length+i]));
+  const parts=branches.map(x=>{const voltageV=voltage(x.a)-voltage(x.b),currentA=x.type==="resistor"?voltageV/x.value:sol[si.get(x.id)];return {id:x.id,type:x.type,voltageV,currentA,powerW:voltageV*currentA};});
+  const balanceW=parts.reduce((s,x)=>s+x.powerW,0);
+  if(!Number.isFinite(balanceW)||Math.abs(balanceW)>1e-7*Math.max(1,parts.reduce((s,x)=>s+Math.abs(x.powerW),0)))throw Error("Balanço de potência inconsistente.");
+  return {model:"dc-linear-mna-v1",project:p.name,reference:net.nets[ref],nets:active.map(i=>({pins:net.nets[i],voltageV:voltage(i)})),parts,balanceW,ignoredIsolatedNets:net.nets.length-active.length,limitations:"DC ideal: fontes de tensão, resistores e ligações de protoboard. Corrente positiva do primeiro para o segundo terminal; potência negativa indica fornecimento. Sem Arduino, LED ou limites físicos.",fabricationReady:false};
+ }
+ function dividerExample(){const d=C.fresh(),v=C.add(d,"battery",30,55),r1=C.add(d,"resistor",350,55),r2=C.add(d,"resistor",350,250);r1.value="1 kΩ";r2.value="2 kΩ";C.wire(d,v.id+":+",r1.id+":1");C.wire(d,r1.id+":2",r2.id+":1");C.wire(d,r2.id+":2",v.id+":-");return P.create(d,"Divisor DC — sem Arduino");}
+ function rc(o){const v=bounded(o.v,"fonte",0,1000),r=bounded(o.r,"resistência",.001,1e9),c=bounded(o.c,"capacitância F",1e-12,1),initial=bounded(o.initial,"tensão inicial",-1000,1000),duration=bounded(o.duration,"duração",.000001,1e6),steps=bounded(o.steps,"amostras",2,1000);if(!Number.isInteger(steps))throw Error("Amostras inteiras.");const tau=r*c;return {model:"rc-analytic-v1",tauS:tau,samples:Array.from({length:steps+1},(_,i)=>{const t=duration*i/steps,voltageV=initial+(v-initial)*(-Math.expm1(-t/tau));return {t,voltageV,currentA:(v-voltageV)/r};}),limitations:"RC ideal de primeira ordem, parâmetros independentes da montagem.",fabricationReady:false};}
+ function thermal(o){const ambient=bounded(o.ambient,"ambiente",-50,100),initial=bounded(o.initial,"inicial",-50,150),target=bounded(o.target,"alvo",-50,150),band=bounded(o.band,"meia banda",.01,50),watts=bounded(o.watts,"potência",0,1000),r=bounded(o.r,"resistência térmica",.001,100),capacity=bounded(o.capacity,"capacidade térmica",.01,1e6),dt=bounded(o.dt,"passo",.001,60),steps=bounded(o.steps,"passos",1,10000);if(!Number.isInteger(steps))throw Error("Passos inteiros.");let temp=initial,on=0,energyJ=0;const samples=[{t:0,tempC:temp,heater:0,energyJ}];for(let i=1;i<=steps;i++){on=temp<=target-band?1:temp>=target+band?0:on;const eq=ambient+on*watts*r;temp+=(eq-temp)*(-Math.expm1(-dt/(r*capacity)));energyJ+=on*watts*dt;samples.push({t:i*dt,tempC:temp,heater:on,energyJ});}return {model:"thermal-hysteresis-v1",samples,energyJ,limitations:"Modelo térmico concentrado e controle discreto; não é firmware nem CFD. Estado heater representa o intervalo anterior.",fabricationReady:false};}
+ return {dc,dividerExample,rc,thermal,value};
+}
+if(typeof module!=='undefined')module.exports=simulationCore;

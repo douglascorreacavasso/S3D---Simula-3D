@@ -1,0 +1,60 @@
+{
+  "total": 15014,
+  "passed": 15014,
+  "failed": 0,
+  "groups": {
+    "dc": {
+      "pass": 8,
+      "fail": 0
+    },
+    "rc": {
+      "pass": 2,
+      "fail": 0
+    },
+    "thermal": {
+      "pass": 2,
+      "fail": 0
+    },
+    "validation": {
+      "pass": 1,
+      "fail": 0
+    },
+    "connectivity": {
+      "pass": 1,
+      "fail": 0
+    },
+    "series": {
+      "pass": 5000,
+      "fail": 0
+    },
+    "parallel": {
+      "pass": 5000,
+      "fail": 0
+    },
+    "rc-parametric": {
+      "pass": 5000,
+      "fail": 0
+    }
+  },
+  "failures": [],
+  "seed": 894231,
+  "regression": [
+    {
+      "path": "PROGRAMA/testes/teste_oficina_circuitos.cjs",
+      "passed": 12,
+      "failed": 0
+    },
+    {
+      "path": "PROGRAMA/testes/teste_integracao_50000.cjs",
+      "passed": 50000,
+      "failed": 0
+    },
+    {
+      "path": "PROGRAMA/testes/teste_oficinas.cjs",
+      "passed": 10206,
+      "failed": 0
+    }
+  ],
+  "initialAttempt": "15013/15014; teste de delimitador usava ':' proibido na pinagem. Corrigido o teste para verificar rejeição; núcleo original preservado.",
+  "environment": "JavaScript V8 isolado; modelos numéricos e dados, sem navegador ou hardware"
+}
