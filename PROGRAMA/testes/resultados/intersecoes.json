@@ -1,0 +1,50 @@
+{
+  "total": 20006,
+  "passed": 20006,
+  "failed": 0,
+  "groups": {
+    "crossing reference": {
+      "pass": 1,
+      "fail": 0
+    },
+    "coplanar reference": {
+      "pass": 1,
+      "fail": 0
+    },
+    "overlapping boxes but separated": {
+      "pass": 1,
+      "fail": 0
+    },
+    "adjacent tetrahedron": {
+      "pass": 1,
+      "fail": 0
+    },
+    "budget": {
+      "pass": 1,
+      "fail": 0
+    },
+    "degenerate uncertain": {
+      "pass": 1,
+      "fail": 0
+    },
+    "crossing transformed": {
+      "pass": 5000,
+      "fail": 0
+    },
+    "coplanar transformed": {
+      "pass": 5000,
+      "fail": 0
+    },
+    "separated transformed": {
+      "pass": 5000,
+      "fail": 0
+    },
+    "parallel separated": {
+      "pass": 5000,
+      "fail": 0
+    }
+  },
+  "failures": [],
+  "seed": "0x13dec027",
+  "environment": "V8 isolado; malhas sintéticas; triagem parcial sem validação independente"
+}

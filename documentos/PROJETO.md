@@ -2,6 +2,11 @@
 
 Autor: Douglas Corrêa Cavasso. Desenvolvido com apoio de ferramentas de IA.
 
+## 2026-12-13 — triagem de contatos de superfícies
+- Inspetor STL: triagem opcional por AABB (varredura no eixo X) e eixos separadores SAT, inclusive coplanares, para pares de faces sem vértices compartilhados. Contabiliza pares, contatos possíveis, degeneração incerta, limite de execução e até 100 pares de índices de faces (base 1). Limite padrão 100.000 comparações na varredura. Resultado sempre parcial: pares adjacentes excluídos; aproximação numérica, sem teste de contenção ou espessura. Não corrige interseções e não libera fabricação. Referência de projeto: https://doc.cgal.org/latest/Polygon_mesh_processing/ (biblioteca não incorporada).
+- Relatório exportado agora inclui diagnóstico original, triagem opcional e resultado da correção, quando disponíveis; original preservado. Tutorial atualizado.
+- 20006 novos testes aprovados, 0 falhas; casos sintéticos de cruzamento, coplanaridade, separação, transformação, limite e degeneração. Não houve execução em navegador nem teste de malhas reais. Evidência: PROGRAMA/testes/resultados/intersecoes.json.
+
 ## 2026-12-13 — semicondutores DC e correção conservadora de malhas
 - Solver DC expandido sem substituir o modelo resistivo: LED/diodo por segmentos lineares, fuga de 1 GΩ, inclinação em condução equivalente a 10 Ω, limiar numérico configurável; padrões aproximados Vermelho = 2 V e 1N4148 = 0,7 V. Botão com valor Aberto (1 GΩ) ou Fechado (0,01 Ω). Iterações com limite e detecção de ciclos; não publica resultado parcial sem convergência. Sem ruptura reversa, temperatura, brilho, modelos comerciais validados, firmware ou SPICE independente. Exemplo LED, instrumentos compatíveis e tutorial revisado. Testes: 15.004 novos aprovados, regressões selecionadas 123.032 aprovadas.
 - Inspetor STL prepara cópia separada: remoção de duplicatas exatas e faces degeneradas, recálculo de normais, tentativa de orientação consistente entre faces vizinhas. Pula orientação quando não manifold ou conflito de orientabilidade; não determina orientação global de cascas/cavidades. Diagnóstico antes/depois; exportação ASCII em outro arquivo, limitada a 20 MiB. Não fecha buracos, não corrige autointerseção ou espessura e não libera fabricação. Original preservado.
