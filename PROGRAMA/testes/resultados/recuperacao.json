@@ -1,0 +1,7 @@
+{
+  "total": 5004,
+  "passed": 5004,
+  "failed": 0,
+  "failures": [],
+  "environment": "V8 isolado; armazenamento simulado, sem navegador real"
+}
