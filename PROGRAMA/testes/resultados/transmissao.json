@@ -1,0 +1,64 @@
+{
+  "total": 4006,
+  "passed": 4006,
+  "failed": 0,
+  "groups": {
+    "bad motor id": {
+      "pass": 1,
+      "fail": 0
+    },
+    "bad teeth": {
+      "pass": 1,
+      "fail": 0
+    },
+    "negative load": {
+      "pass": 1,
+      "fail": 0
+    },
+    "unknown field": {
+      "pass": 1,
+      "fail": 0
+    },
+    "legacy unchanged": {
+      "pass": 1,
+      "fail": 0
+    },
+    "zero load unchanged": {
+      "pass": 1,
+      "fail": 0
+    },
+    "independent recurrence": {
+      "pass": 2000,
+      "fail": 0
+    },
+    "kinematics and power": {
+      "pass": 2000,
+      "fail": 0
+    }
+  },
+  "failures": [],
+  "seed": "0x13dec030",
+  "regression": [
+    {
+      "name": "teste_simulacao",
+      "passed": 15014,
+      "failed": 0
+    },
+    {
+      "name": "teste_transiente_rc",
+      "passed": 12009,
+      "failed": 0
+    },
+    {
+      "name": "teste_rlc",
+      "passed": 8004,
+      "failed": 0
+    },
+    {
+      "name": "teste_motor_dc",
+      "passed": 9005,
+      "failed": 0
+    }
+  ],
+  "environment": "V8 isolado; cálculo idealizado e HTML estático; sem navegador, hardware ou física 3D"
+}
