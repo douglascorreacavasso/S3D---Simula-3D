@@ -31,7 +31,16 @@ function workshopCore(C,P,rows){
  function readSession(value){if(!value||value.format!=="s3d.workbench"||value.version!==1||!Array.isArray(value.runs)||value.runs.length>200||Object.keys(value).some(k=>!["format","version","project","runs"].includes(k)))throw Error("Sessão inválida.");const s=newSession(value.project);for(const r of value.runs){if(!r||typeof r.workshop!=="string"||r.model!=="idealized-v1")throw Error("Registro inválido.");const actual=run(r.workshop,r.inputs,s.project);if(JSON.stringify(actual.result)!==JSON.stringify(r.result))throw Error("Resultado incompatível; preserve o arquivo original.");s.runs.push(actual);}return s;}
  function append(s,id,inputs){if(s.runs.length>=200)throw Error("Limite de 200 registros; exporte uma nova sessão.");s.runs.push(run(id,inputs,s.project));return s.runs[s.runs.length-1];}
  function report(session){const s=readSession(session);return {format:"s3d.workbench-report",version:1,project:P.outputs(s.project),runs:s.runs,coverage:registry.map(({id,status})=>({id,status})),fabricationReady:false};}
- return {registry,run,newSession,readSession,append,report};
+ const links=[
+ {from:"E04",out:"powerW",to:"F08",input:"p",unit:"W"},
+ {from:"E04",out:"powerW",to:"P02",input:"w",unit:"W"},
+ {from:"E09",out:"powerW",to:"F08",input:"p",unit:"W"},
+ {from:"P01",out:"inputW",to:"P02",input:"w",unit:"W"},
+ {from:"P01",out:"lossW",to:"F08",input:"p",unit:"W"},
+ {from:"D03",out:"durationMs",to:"A05",input:"lat",unit:"ms",note:"Use apenas se este tempo for uma parcela adicional da latência; não conte duas vezes a serialização."}
+ ];
+ function transfer(session,index,target,field,inputs){const s=readSession(session),r=s.runs[index];if(!r)throw Error("Registro de origem inexistente.");const link=links.find(l=>l.from===r.workshop&&l.to===target&&l.input===field);if(!link)throw Error("Transferência não compatível.");const next={...inputs,[field]:r.result[link.out]};run(target,next,s.project);return {inputs:next,link:{...link},sourceIndex:index};}
+ return {registry,run,newSession,readSession,append,report,links,transfer};
 }
 const S3D_WORKSHOPS=[
   {

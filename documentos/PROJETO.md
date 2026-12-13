@@ -2,6 +2,13 @@
 
 Autor: Douglas Corrêa Cavasso. Desenvolvido com apoio de ferramentas de IA.
 
+## 2026-12-13 — agregação inicial das 41 mini-oficinas
+- [Central de oficinas](../PROGRAMA/web/oficinas/index.html): seis áreas pesquisáveis, 41 registros da matriz já existente. 22 ferramentas matemáticas idealizadas, cinco áreas parcialmente atendidas por editor, diagnóstico de redes ou exercício de conectividade, 14 planejadas. Não são 41 simuladores. Os cálculos são independentes do circuito exceto a estimativa manual de custo, que usa a quantidade de peças; nenhum solver SPICE, emulador Arduino, Android, CAD ou motor 3D foi instalado.
+- Sessão `s3d.workbench` v1 contém projeto legado/compartilhado e até 200 registros de cálculos. Importação revalida e recalcula resultados, rejeitando inconsistências; exporta sessão, projeto compatível e relatório com lista de materiais, limitações e estado de fabricação falso. A comunicação é por arquivos, com transferências manuais declaradas entre seis pares de saídas e entradas compatíveis (potência em W e tempo em ms). Não é co-simulação temporal; transferência não registra vínculo persistente. Projeto exportado separadamente não inclui as experiências; salvar sessão para preservá-las.
+- Ferramentas: divisor, lógica, Ohm, queda livre, engrenagens, distância entre eixos, ADC, dimensões de caixa, cilindro, térmica, massa/tensão, histerese, irrigação, transferência de dados, UART, RF, RC, iluminância, potência, autonomia, solar, custos. Hipóteses e limites exibidos na interface.
+- Testes: [suíte](../PROGRAMA/testes/teste_oficinas.cjs) e [resultado](../PROGRAMA/testes/resultados/oficinas.json): 10206 verificações executadas em V8, 10206 aprovadas e 0 reprovadas, incluindo 10.000 cenários paramétricos (divisor e bateria), verificações de referência dos modelos, entradas inválidas, sessão e transferência. Verificação estática da interface; sem execução visual ou homologação desktop. Os resultados anteriores continuam preservados.
+- Referências adicionais consultadas: [FMI 3.0.2](https://fmi-standard.org/docs/3.0.2/) (algoritmo de co-simulação externo ao padrão) e [Android AVD](https://developer.android.com/studio/run/managing-avds) (perfis e imagens de sistema). Não instalar ou declarar compatibilidade sem testar. Próxima prioridade: recuperar núcleo comum e integrar fonte completa; validar UI, simulação elétrica e firmware reais, mantendo as 14 especializações em planejamento até ter motores adequados.
+
 ## 2026-12-13 — integração inicial, pesquisa aprofundada e 50.000 cenários
 
 ### Implementação e evidências

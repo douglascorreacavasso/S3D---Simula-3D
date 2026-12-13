@@ -1,10 +1,27 @@
 {
-  "total": 10191,
+  "total": 10206,
   "failed": 0,
-  "passed": 10191,
+  "passed": 10206,
   "fail": [],
   "randomized": 10000,
   "seed": 123456789,
   "activeModels": 22,
-  "environment": "JavaScript V8 isolado; testes de modelos matemáticos, validação e sessões; sem browser"
+  "environment": "JavaScript V8 isolado; testes de modelos, validação, transferência e sessão; não UI",
+  "staticChecks": [
+    {
+      "path": "PROGRAMA/web/oficinas/index.html",
+      "scripts": 1,
+      "ids": 33
+    },
+    {
+      "path": "index.html",
+      "scripts": 1,
+      "ids": 3
+    },
+    {
+      "path": "PROGRAMA/web/projeto/index.html",
+      "scripts": 1,
+      "ids": 25
+    }
+  ]
 }

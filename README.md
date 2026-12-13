@@ -6,6 +6,8 @@
 
 ## Português (Brasil)
 
+- [Mini-oficinas experimentais](PROGRAMA/web/oficinas/index.html): catálogo das 41 áreas, ferramentas matemáticas iniciais, sessão compartilhada e relatório. Não são 41 simuladores completos.
+
 Bancada local de invenções tecnológicas: eletrônica, microcontroladores, construção mecânica, simulação 3D, dispositivos e aprendizagem. A ROBOFICINA é a oficina especializada em robôs; o S3D tem escopo mais amplo. O programa recebido declara reaproveitamento do núcleo comum de robótica.
 
 **Estado: desenvolvimento / importação parcial.** O pacote PROGRAMA(1).rar foi analisado e organizado localmente. Os arquivos completos de execução ainda não estão publicados nesta revisão. O material-base de terceiros está registrado como submódulos, não como integração homologada.
