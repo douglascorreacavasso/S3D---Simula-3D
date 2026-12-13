@@ -62,5 +62,38 @@
     }
   ],
   "environment": "V8 isolado; comparação analítica discreta, casos sintéticos, sem navegador ou SPICE independente",
-  "reference": "https://qucs.github.io/tech/node26.html"
+  "reference": "https://qucs.github.io/tech/node26.html",
+  "publishedSourceCommit": "b3461ffda43dcf5691d5553633419870982b7396",
+  "reexecuted": [
+    {
+      "name": "teste_simulacao",
+      "passed": 15014,
+      "failed": 0,
+      "exitCode": 0
+    },
+    {
+      "name": "teste_semicondutores",
+      "passed": 15004,
+      "failed": 0,
+      "exitCode": 0
+    },
+    {
+      "name": "teste_tutorial",
+      "passed": 8018,
+      "failed": 0,
+      "exitCode": 0
+    },
+    {
+      "name": "teste_auditoria_100000",
+      "passed": 100000,
+      "failed": 0,
+      "exitCode": 0
+    },
+    {
+      "name": "teste_transiente_rc",
+      "passed": 12009,
+      "failed": 0,
+      "exitCode": 0
+    }
+  ]
 }

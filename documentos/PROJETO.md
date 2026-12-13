@@ -2,6 +2,12 @@
 
 Autor: Douglas Corrêa Cavasso. Desenvolvido com apoio de ferramentas de IA.
 
+## 2026-12-13 — transiente RC conectado à montagem
+- Novo modelo de rede RC por análise nodal modificada e Euler implícito, sem substituir o DC ou o RC analítico. Importa o projeto existente com fontes DC em degrau, resistores, capacitores, botões fixos e protoboard. Limites: 16 capacitores, 32 incógnitas e 1.000 intervalos. Capacitores inicialmente descarregados; primeira amostra em dt. Aceita F, mF, uF, µF, μF, nF e pF. Rejeita componentes sem modelo, fontes em curto, redes desconectadas e sistemas singulares. Calcula tensão, corrente, energia armazenada por capacitor, últimos resultados de ramos/redes e resíduo KCL.
+- Exemplo RC montado; escolha Transiente RC, duração e intervalos; gráfico do primeiro capacitor e exportação CSV com todos os capacitores, JSON com projeto e parâmetros. Tutorial atualizado. Importação assíncrona protegida contra resultado atrasado sobrescrever exemplo mais recente. Interface apenas inspecionada estaticamente.
+- Referência técnica: https://qucs.github.io/tech/node26.html (modelo companheiro do capacitor). Método de primeira ordem e passo fixo: comparar resultados com passos menores; não resolve impulso ideal, ESR, semicondutores no transiente, indutores, firmware ou hardware. Não libera fabricação.
+- 12009 novos testes aprovados: série/paralelo de capacitores, RC simples, comparação com solução discreta, convergência e validações. Reexecução sobre commit publicado b3461ffda43dcf5691d5553633419870982b7396: 150045 verificações aprovadas, incluindo a nova suíte e regressões selecionadas. Sem navegador real ou SPICE independente. Evidências em PROGRAMA/testes/resultados/transiente_rc.json. Núcleo original continua pendente.
+
 ## 2026-12-13 — robustez adicional da triagem
 - Caso degenerado de face colapsada em ponto reproduzido: era classificado como contato possível em vez de indeterminado; corrigido o cálculo de qualidade para denominador zero. Exportação JSON mantém campos originais na raiz e acrescenta triagem/correção opcionalmente, preservando consumidores anteriores. Bateria atual: 20007 novos testes aprovados; 65012 regressões de malhas aprovadas. Sem teste visual ou validação independente.
 
