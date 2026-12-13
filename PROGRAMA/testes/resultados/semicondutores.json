@@ -1,0 +1,55 @@
+{
+  "total": 15004,
+  "passed": 15004,
+  "failed": 0,
+  "groups": {
+    "reference": {
+      "pass": 1,
+      "fail": 0
+    },
+    "unknown led": {
+      "pass": 1,
+      "fail": 0
+    },
+    "unknown switch": {
+      "pass": 1,
+      "fail": 0
+    },
+    "unsupported MCU": {
+      "pass": 1,
+      "fail": 0
+    },
+    "diode-forward": {
+      "pass": 5000,
+      "fail": 0
+    },
+    "diode-reverse": {
+      "pass": 5000,
+      "fail": 0
+    },
+    "switch-open-closed": {
+      "pass": 5000,
+      "fail": 0
+    }
+  },
+  "failures": [],
+  "seed": "0x5333d126",
+  "regression": [
+    {
+      "name": "teste_simulacao",
+      "passed": 15014,
+      "failed": 0
+    },
+    {
+      "name": "teste_tutorial",
+      "passed": 8018,
+      "failed": 0
+    },
+    {
+      "name": "teste_auditoria_100000",
+      "passed": 100000,
+      "failed": 0
+    }
+  ],
+  "environment": "V8 isolado; modelos idealizados e comparação analítica; não navegador/SPICE/hardware"
+}

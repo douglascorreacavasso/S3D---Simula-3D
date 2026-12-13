@@ -109,7 +109,7 @@ const S3D_GUIDES={
     [
       "shared",
       "Continue nas outras oficinas",
-      "Exporte o projeto S3D e importe-o no laboratório, nas mini-oficinas ou no simulador. Para DC resistivo, utilize fontes, resistores e protoboards; Arduino e LEDs ainda não são suportados pelo solver."
+      "Exporte o projeto S3D e importe-o no laboratório, nas mini-oficinas ou no simulador. Para DC, utilize fontes, resistores, protoboards, LEDs, diodos e botões; Arduino ainda não é suportado pelo solver."
     ],
     [
       "netlist",
@@ -220,7 +220,7 @@ const S3D_GUIDES={
     [
       "mode",
       "Escolha o modelo",
-      "DC usa a montagem resistiva real; RC e térmico usam parâmetros independentes. Não há emulação de Arduino nesta bancada."
+      "DC usa a montagem de componentes suportados; RC e térmico usam parâmetros independentes. Não há emulação de Arduino nesta bancada."
     ],
     [
       "demo",
@@ -230,7 +230,7 @@ const S3D_GUIDES={
     [
       "file",
       "Importe seu próprio circuito",
-      "Com DC selecionado, importe o JSON exportado da oficina de circuitos. Use fontes de tensão ideais, resistores e protoboard; outros componentes serão recusados explicitamente."
+      "Com DC selecionado, importe o JSON exportado da oficina de circuitos. Use fontes ideais, resistores, protoboard, LEDs, diodos e botões com valores válidos; outros componentes serão recusados."
     ],
     [
       "run",

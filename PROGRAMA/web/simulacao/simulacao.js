@@ -20,32 +20,56 @@ function simulationCore(C,P){
   if(x.some(v=>!Number.isFinite(v)))throw Error("Resultado não finito.");
   for(let i=0;i<n;i++){const terms=A[i].map((v,j)=>v*x[j]);if(Math.abs(terms.reduce((s,v)=>s+v,0)-b[i])>1e-8*Math.max(1,Math.abs(b[i]),terms.reduce((s,v)=>s+Math.abs(v),0)))throw Error("Resíduo numérico excessivo.");}return x;
  }
+ function branchModel(x){
+  if(x.type==="led"||x.type==="diode"){
+   const v=x.value.trim(),vf=x.type==="led"&&v.toLowerCase()==="vermelho"?2:x.type==="diode"&&v.toUpperCase()==="1N4148"?.7:value(v,"battery");
+   if(vf<=0||vf>20)throw Error("Limiar de diodo deve estar entre 0 e 20 V.");
+   return {value:vf,nonlinear:true};
+  }
+  if(x.type==="switch"){const v=x.value.trim().toLowerCase();if(!["aberto","fechado"].includes(v))throw Error("Botão: informe Aberto ou Fechado.");return {value:v==="fechado"?.01:1e9};}
+  return {value:value(x.value,x.type)};
+ }
  function dc(project){
   const p=P.read(project),d=p.circuit,net=C.networks(d),lookup=new Map();
   net.nets.forEach((group,i)=>group.forEach(k=>lookup.set(k,i)));
-  const unsupported=d.parts.filter(x=>!["resistor","battery","breadboard"].includes(x.type));
+  const unsupported=d.parts.filter(x=>!["resistor","battery","breadboard","led","diode","switch"].includes(x.type));
   if(unsupported.length)throw Error("Modelo DC não disponível para: "+unsupported.map(x=>x.id+" "+x.name).join(", "));
-  const branches=d.parts.filter(x=>x.type!=="breadboard").map(x=>({id:x.id,type:x.type,a:lookup.get(C.key(x.id,x.type==="battery"?"+":"1")),b:lookup.get(C.key(x.id,x.type==="battery"?"-":"2")),value:value(x.value,x.type)}));
+  const branches=d.parts.filter(x=>x.type!=="breadboard").map(x=>({id:x.id,type:x.type,a:lookup.get(C.key(x.id,x.type==="battery"?"+":["led","diode"].includes(x.type)?"A":"1")),b:lookup.get(C.key(x.id,x.type==="battery"?"-":["led","diode"].includes(x.type)?"K":"2")),...branchModel(x)}));
   const sources=branches.filter(x=>x.type==="battery");if(!sources.length)throw Error("Adicione uma fonte DC.");if(sources.some(x=>x.a===x.b))throw Error("Fonte em curto direto.");
   const ref=sources[0].b,active=[...new Set(branches.flatMap(x=>[x.a,x.b]))].sort((a,b)=>a-b);
   if(active.length+sources.length>150)throw Error("Limite experimental de 150 incógnitas.");
   const reach=new Set([ref]);let changed=true;while(changed){changed=false;for(const x of branches){if(reach.has(x.a)&&!reach.has(x.b)){reach.add(x.b);changed=true;}if(reach.has(x.b)&&!reach.has(x.a)){reach.add(x.a);changed=true;}}}
   if(active.some(x=>!reach.has(x)))throw Error("Ramo flutuante ou desconectado.");
-  const nodes=active.filter(x=>x!==ref),idx=new Map(nodes.map((x,i)=>[x,i])),n=nodes.length+sources.length,A=Array.from({length:n},()=>Array(n).fill(0)),b=Array(n).fill(0);
-  const stamp=(i,j,v)=>{if(i!==undefined&&j!==undefined)A[i][j]+=v;};
-  for(const x of branches.filter(x=>x.type==="resistor")){const i=idx.get(x.a),j=idx.get(x.b),g=1/x.value;stamp(i,i,g);stamp(j,j,g);stamp(i,j,-g);stamp(j,i,-g);}
-  sources.forEach((x,k)=>{const i=idx.get(x.a),j=idx.get(x.b),s=nodes.length+k;stamp(i,s,1);stamp(j,s,-1);stamp(s,i,1);stamp(s,j,-1);b[s]=x.value;});
-  const sol=linear(A,b),voltage=i=>i===ref?0:sol[idx.get(i)],si=new Map(sources.map((x,i)=>[x.id,nodes.length+i]));
-  const parts=branches.map(x=>{const voltageV=voltage(x.a)-voltage(x.b),currentA=x.type==="resistor"?voltageV/x.value:sol[si.get(x.id)];return {id:x.id,type:x.type,voltageV,currentA,powerW:voltageV*currentA};});
+  const nodes=active.filter(x=>x!==ref),idx=new Map(nodes.map((x,i)=>[x,i])),n=nodes.length+sources.length,diodes=branches.filter(x=>x.nonlinear),state=new Map(diodes.map(x=>[x.id,false])),si=new Map(sources.map((x,i)=>[x.id,nodes.length+i]));
+  let sol,iterations=0;const visited=new Set(),offG=1e-9,onG=.1;
+  const voltage=i=>i===ref?0:sol[idx.get(i)];
+  function conductance(x){return x.nonlinear?(state.get(x.id)?onG:offG):1/x.value;}
+  function offset(x){return x.nonlinear&&state.get(x.id)?-(onG-offG)*x.value:0;}
+  for(;;){
+   const signature=diodes.map(x=>state.get(x.id)?"1":"0").join("");
+   if(visited.has(signature)||iterations>=64)throw Error("Modelo de diodo não convergiu; nenhum resultado parcial foi publicado.");
+   visited.add(signature);iterations++;
+   const A=Array.from({length:n},()=>Array(n).fill(0)),b=Array(n).fill(0),stamp=(i,j,v)=>{if(i!==undefined&&j!==undefined)A[i][j]+=v;};
+   for(const x of branches.filter(x=>x.type!=="battery")){
+    const i=idx.get(x.a),j=idx.get(x.b),g=conductance(x),k=offset(x);stamp(i,i,g);stamp(j,j,g);stamp(i,j,-g);stamp(j,i,-g);
+    if(i!==undefined)b[i]-=k;if(j!==undefined)b[j]+=k;
+   }
+   sources.forEach((x,k)=>{const i=idx.get(x.a),j=idx.get(x.b),s=nodes.length+k;stamp(i,s,1);stamp(j,s,-1);stamp(s,i,1);stamp(s,j,-1);b[s]=x.value;});
+   sol=linear(A,b);let changed=false;
+   for(const x of diodes){const v=voltage(x.a)-voltage(x.b),old=state.get(x.id),next=Math.abs(v-x.value)<=1e-10?old:v>x.value;if(next!==old){state.set(x.id,next);changed=true;}}
+   if(!changed)break;
+  }
+  const parts=branches.map(x=>{const voltageV=voltage(x.a)-voltage(x.b),currentA=x.type==="battery"?sol[si.get(x.id)]:conductance(x)*voltageV+offset(x);return {id:x.id,type:x.type,voltageV,currentA,powerW:voltageV*currentA,...(x.nonlinear?{state:state.get(x.id)?"conduction":"leakage",thresholdV:x.value}:x.type==="switch"?{state:x.value===.01?"closed":"open"}:{})};});
   const balanceW=parts.reduce((s,x)=>s+x.powerW,0);
   if(!Number.isFinite(balanceW)||Math.abs(balanceW)>1e-7*Math.max(1,parts.reduce((s,x)=>s+Math.abs(x.powerW),0)))throw Error("Balanço de potência inconsistente.");
-  return {model:"dc-linear-mna-v1",project:p.name,reference:net.nets[ref],nets:active.map(i=>({pins:net.nets[i],voltageV:voltage(i)})),parts,balanceW,ignoredIsolatedNets:net.nets.length-active.length,limitations:"DC ideal: fontes de tensão, resistores e ligações de protoboard. Corrente positiva do primeiro para o segundo terminal; potência negativa indica fornecimento. Sem Arduino, LED ou limites físicos.",fabricationReady:false};
+  return {model:diodes.length?"dc-piecewise-mna-v1":"dc-linear-mna-v1",iterations,project:p.name,reference:net.nets[ref],nets:active.map(i=>({pins:net.nets[i],voltageV:voltage(i)})),parts,balanceW,ignoredIsolatedNets:net.nets.length-active.length,limitations:"DC: fontes ideais, resistores, botões (0,01 Ω fechado / 1 GΩ aberto) e diodos/LEDs por segmentos lineares (10 Ω em condução / 1 GΩ em fuga). Limiar aproximado; sem ruptura reversa, temperatura, brilho, firmware ou limites físicos. Corrente positiva do primeiro para o segundo terminal; potência negativa indica fornecimento.",fabricationReady:false};
  }
  function dividerExample(){const d=C.fresh(),v=C.add(d,"battery",30,55),r1=C.add(d,"resistor",350,55),r2=C.add(d,"resistor",350,250);r1.value="1 kΩ";r2.value="2 kΩ";C.wire(d,v.id+":+",r1.id+":1");C.wire(d,r1.id+":2",r2.id+":1");C.wire(d,r2.id+":2",v.id+":-");return P.create(d,"Divisor DC — sem Arduino");}
+ function ledExample(){const d=C.fresh(),v=C.add(d,"battery",30,55),r=C.add(d,"resistor",350,55),l=C.add(d,"led",350,250);C.wire(d,v.id+":+",r.id+":1");C.wire(d,r.id+":2",l.id+":A");C.wire(d,l.id+":K",v.id+":-");return P.create(d,"LED DC — sem Arduino");}
  function rc(o){const v=bounded(o.v,"fonte",0,1000),r=bounded(o.r,"resistência",.001,1e9),c=bounded(o.c,"capacitância F",1e-12,1),initial=bounded(o.initial,"tensão inicial",-1000,1000),duration=bounded(o.duration,"duração",.000001,1e6),steps=bounded(o.steps,"amostras",2,1000);if(!Number.isInteger(steps))throw Error("Amostras inteiras.");const tau=r*c;return {model:"rc-analytic-v1",tauS:tau,samples:Array.from({length:steps+1},(_,i)=>{const t=duration*i/steps,decay=Math.exp(-t/tau),voltageV=initial*decay+v*(-Math.expm1(-t/tau));return {t,voltageV,currentA:(v-initial)*decay/r};}),limitations:"RC ideal de primeira ordem, parâmetros independentes da montagem.",fabricationReady:false};}
  function thermal(o){const ambient=bounded(o.ambient,"ambiente",-50,100),initial=bounded(o.initial,"inicial",-50,150),target=bounded(o.target,"alvo",-50,150),band=bounded(o.band,"meia banda",.01,50),watts=bounded(o.watts,"potência",0,1000),r=bounded(o.r,"resistência térmica",.001,100),capacity=bounded(o.capacity,"capacidade térmica",.01,1e6),dt=bounded(o.dt,"passo",.001,60),steps=bounded(o.steps,"passos",1,10000);if(!Number.isInteger(steps))throw Error("Passos inteiros.");let temp=initial,on=0,energyJ=0;const samples=[{t:0,tempC:temp,heater:0,energyJ}];for(let i=1;i<=steps;i++){on=temp<=target-band?1:temp>=target+band?0:on;const eq=ambient+on*watts*r;temp+=(eq-temp)*(-Math.expm1(-dt/(r*capacity)));energyJ+=on*watts*dt;samples.push({t:i*dt,tempC:temp,heater:on,energyJ});}return {model:"thermal-hysteresis-v1",samples,energyJ,limitations:"Modelo térmico concentrado e controle discreto; não é firmware nem CFD. Estado heater representa o intervalo anterior.",fabricationReady:false};}
  function measure(result,red,black,id){
-  if(!result||result.model!=="dc-linear-mna-v1"||!Array.isArray(result.nets)||!Array.isArray(result.parts))throw Error("Resultado DC necessário.");
+  if(!result||!["dc-linear-mna-v1","dc-piecewise-mna-v1"].includes(result.model)||!Array.isArray(result.nets)||!Array.isArray(result.parts))throw Error("Resultado DC necessário.");
   const a=result.nets.find(n=>n.pins.includes(red)),b=result.nets.find(n=>n.pins.includes(black)),part=result.parts.find(p=>p.id===id);
   if(!a||!b||!part)throw Error("Terminal ou componente não disponível no resultado DC.");
   if(![a.voltageV,b.voltageV,part.currentA,part.powerW].every(Number.isFinite))throw Error("Medição inválida.");
@@ -53,6 +77,6 @@ function simulationCore(C,P){
   if(![voltageV,part.currentA,part.powerW].every(Number.isFinite))throw Error("Medição inválida.");
   return {red,black,voltageV,component:id,currentA:part.currentA,powerW:part.powerW};
  }
- return {dc,dividerExample,rc,thermal,value,measure};
+ return {dc,dividerExample,ledExample,rc,thermal,value,measure};
 }
 if(typeof module!=='undefined')module.exports=simulationCore;
