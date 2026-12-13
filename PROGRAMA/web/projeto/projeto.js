@@ -22,7 +22,7 @@ function projectCore(C){
  }
  function csv(rows){
   function cell(v){let s=String(v);if(/^[\s\uFEFF]*[=+\-@]/u.test(s)||/^[\t\r\n]/.test(s))s="'"+s;return '"'+s.replace(/"/g,'""')+'"';}
-  return [["Tipo","Componente","Valor","Quantidade","Referências"],...rows.map(r=>[r.type,r.name,r.value,r.quantity,r.refs.join(" ")])].map(row=>row.map(cell).join(",")).join("\r\n")+"\r\n";
+  return [["Tipo","Componente","Valor","Quantidade","Referências","Pinagem personalizada (JSON)"],...rows.map(r=>[r.type,r.name,r.value,r.quantity,r.refs.join(" "),r.pins?JSON.stringify(r.pins):""])].map(row=>row.map(cell).join(",")).join("\r\n")+"\r\n";
  }
  return {create,read,outputs,csv};
 }
