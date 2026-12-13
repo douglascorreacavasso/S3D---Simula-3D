@@ -5,6 +5,7 @@ function circuitCore(){
     resistor:{name:"Resistor",kind:"part",pins:["1","2"],value:"330 Ω"},
     led:{name:"LED",kind:"part",pins:["A","K"],value:"Vermelho"},
     capacitor:{name:"Capacitor",kind:"part",pins:["1","2"],value:"100 nF"},
+    inductor:{name:"Indutor",kind:"part",pins:["1","2"],value:"10 mH"},
     diode:{name:"Diodo",kind:"part",pins:["A","K"],value:"1N4148"},
     switch:{name:"Botão",kind:"part",pins:["1","2"]},
     transistor:{name:"Transistor NPN",kind:"part",pins:["B","C","E"]},

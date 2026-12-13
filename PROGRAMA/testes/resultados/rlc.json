@@ -1,0 +1,56 @@
+{
+  "total": 8004,
+  "passed": 8004,
+  "failed": 0,
+  "groups": {
+    "units": {
+      "pass": 1,
+      "fail": 0
+    },
+    "RLC reference": {
+      "pass": 1,
+      "fail": 0
+    },
+    "DC still rejects inductor": {
+      "pass": 1,
+      "fail": 0
+    },
+    "RC model retained": {
+      "pass": 1,
+      "fail": 0
+    },
+    "RL response": {
+      "pass": 4000,
+      "fail": 0
+    },
+    "RLC recurrence": {
+      "pass": 4000,
+      "fail": 0
+    }
+  },
+  "failures": [],
+  "seed": "0x5333abc1",
+  "regression": [
+    {
+      "name": "teste_simulacao",
+      "passed": 15014,
+      "failed": 0
+    },
+    {
+      "name": "teste_semicondutores",
+      "passed": 15004,
+      "failed": 0
+    },
+    {
+      "name": "teste_transiente_rc",
+      "passed": 12009,
+      "failed": 0
+    },
+    {
+      "name": "teste_auditoria_100000",
+      "passed": 100000,
+      "failed": 0
+    }
+  ],
+  "environment": "V8 isolado; modelos ideais, comparação discreta, sem navegador/hardware/SPICE"
+}

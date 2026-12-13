@@ -2,6 +2,10 @@
 
 Autor: Douglas Corrêa Cavasso. Desenvolvido com apoio de ferramentas de IA.
 
+## 2026-12-13 — extensão RL/RLC e seleção de curvas
+- Catálogo recebe indutor de dois terminais (10 mH padrão). Solver transiente usa modelo companheiro Norton por Euler implícito, estado de corrente inicial zero, energia L I²/2, tensão e corrente por intervalo. RC mantém identificador anterior; RL/RLC tem identificador distinto. Até 16 elementos reativos, 32 incógnitas e 1.000 intervalos. Exemplo RLC série; seleção de tensão/corrente/energia por componente no gráfico e CSV de todas as curvas. Sem saturação, resistência parasita, acoplamento magnético ou semicondutores no transiente. Amortecimento numérico explícito; passo menor para investigar convergência. Sem certificação.
+- 8004 novos testes aprovados; 142027 regressões selecionadas aprovadas. Comparação com solução discreta RL e recorrência independente RLC, teste de oscilação e limites. Interface inspecionada estaticamente, não homologada em navegador; nenhum teste com SPICE/hardware. Relatório PROGRAMA/testes/resultados/rlc.json. Núcleo físico e emulação MCU seguem pendentes.
+
 ## 2026-12-13 — transiente RC conectado à montagem
 - Novo modelo de rede RC por análise nodal modificada e Euler implícito, sem substituir o DC ou o RC analítico. Importa o projeto existente com fontes DC em degrau, resistores, capacitores, botões fixos e protoboard. Limites: 16 capacitores, 32 incógnitas e 1.000 intervalos. Capacitores inicialmente descarregados; primeira amostra em dt. Aceita F, mF, uF, µF, μF, nF e pF. Rejeita componentes sem modelo, fontes em curto, redes desconectadas e sistemas singulares. Calcula tensão, corrente, energia armazenada por capacitor, últimos resultados de ramos/redes e resíduo KCL.
 - Exemplo RC montado; escolha Transiente RC, duração e intervalos; gráfico do primeiro capacitor e exportação CSV com todos os capacitores, JSON com projeto e parâmetros. Tutorial atualizado. Importação assíncrona protegida contra resultado atrasado sobrescrever exemplo mais recente. Interface apenas inspecionada estaticamente.
