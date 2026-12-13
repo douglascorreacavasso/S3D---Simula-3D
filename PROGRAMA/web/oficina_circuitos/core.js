@@ -12,7 +12,7 @@ function circuitCore(){
     mosfet:{name:"MOSFET",kind:"part",pins:["G","D","S"]},
     pot:{name:"Potenciômetro",kind:"part",pins:["1","W","2"],value:"10 kΩ"},
     battery:{name:"Fonte DC",kind:"part",pins:["+","-"],value:"5 V"},
-    motor:{name:"Motor DC",kind:"part",pins:["1","2"]},
+    motor:{name:"Motor DC",kind:"part",pins:["1","2"],value:"R=2;L=0.02;K=0.05;J=0.001;B=0.001;D=0.002"},
     servo:{name:"Servo",kind:"part",pins:["VCC","GND","SIG"]},
     sensor:{name:"Sensor genérico",kind:"part",pins:["VCC","GND","OUT"]},
     ic:{name:"CI DIP-8 genérico",kind:"part",pins:Array.from({length:8},(_,i)=>String(i+1))},

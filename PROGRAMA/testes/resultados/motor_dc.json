@@ -1,0 +1,69 @@
+{
+  "total": 9005,
+  "passed": 9005,
+  "failed": 0,
+  "groups": {
+    "reference": {
+      "pass": 1,
+      "fail": 0
+    },
+    "invalid parameters": {
+      "pass": 1,
+      "fail": 0
+    },
+    "legacy RC": {
+      "pass": 1,
+      "fail": 0
+    },
+    "DC rejects motor": {
+      "pass": 1,
+      "fail": 0
+    },
+    "steady state": {
+      "pass": 1,
+      "fail": 0
+    },
+    "coupled recurrence": {
+      "pass": 3000,
+      "fail": 0
+    },
+    "polarity symmetry": {
+      "pass": 3000,
+      "fail": 0
+    },
+    "load reduces equilibrium speed": {
+      "pass": 3000,
+      "fail": 0
+    }
+  },
+  "failures": [],
+  "seed": "0x13dec029",
+  "regression": [
+    {
+      "name": "teste_simulacao",
+      "passed": 15014,
+      "failed": 0
+    },
+    {
+      "name": "teste_semicondutores",
+      "passed": 15004,
+      "failed": 0
+    },
+    {
+      "name": "teste_transiente_rc",
+      "passed": 12009,
+      "failed": 0
+    },
+    {
+      "name": "teste_rlc",
+      "passed": 8004,
+      "failed": 0
+    }
+  ],
+  "firstAttempt": {
+    "passed": 5,
+    "failed": 9000,
+    "reason": "Fixtures acima de 100 caracteres; precisão limitada a cinco algarismos significativos"
+  },
+  "environment": "V8 isolado; modelos idealizados, sem navegador, hardware ou motor físico 3D"
+}

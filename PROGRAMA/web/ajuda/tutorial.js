@@ -220,7 +220,7 @@ const S3D_GUIDES={
     [
       "mode",
       "Escolha o modelo",
-      "DC e Transiente RLC usam a montagem de componentes suportados; RC parametrizado e térmico são independentes. Não há emulação de Arduino nesta bancada."
+      "DC e Transiente RLC/motor usam a montagem de componentes suportados; RC parametrizado e térmico são independentes. Não há emulação de Arduino nesta bancada."
     ],
     [
       "demo",
@@ -260,7 +260,7 @@ const S3D_GUIDES={
     [
       "plot",
       "Leia os gráficos",
-      "Após simular RC ou térmico, o gráfico mostra a série ao longo do tempo. O painel permanece oculto para DC."
+      "Após simular RC, RLC, motor DC ou térmico, o gráfico mostra a série temporal. No exemplo motor DC, selecione rpm, ângulo em radianos, torque ou energia. A carga é viscosa; não é uma simulação física 3D."
     ],
     [
       "save",

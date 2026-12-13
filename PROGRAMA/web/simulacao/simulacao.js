@@ -87,41 +87,66 @@ function simulationCore(C,P){
   const d=C.fresh(),v=C.add(d,"battery",30,55),r=C.add(d,"resistor",350,55),c=C.add(d,"capacitor",350,250);
   r.value="1 kΩ";c.value="1000 µF";C.wire(d,v.id+":+",r.id+":1");C.wire(d,r.id+":2",c.id+":1");C.wire(d,c.id+":2",v.id+":-");return P.create(d,"Carga RC montada — τ = 1 s");
  }
+ function motorParameters(text){
+  if(typeof text!=="string")throw Error("Parâmetros textuais do motor necessários.");
+  const limits={R:[.01,1e6],L:[1e-6,100],K:[1e-6,100],J:[1e-8,100],B:[0,100],D:[0,100]},out={};
+  for(const field of text.split(";")){
+   const m=/^\s*([RLKJBD])\s*=\s*(\d+(?:[.,]\d+)?(?:[eE][+-]?\d+)?)\s*$/.exec(field);
+   if(!m||Object.hasOwn(out,m[1]))throw Error("Motor: use R=2;L=0.02;K=0.05;J=0.001;B=0.001;D=0.002 (SI).");
+   out[m[1]]=bounded(Number(m[2].replace(",",".")),m[1],...limits[m[1]]);
+  }
+  if(Object.keys(out).length!==6)throw Error("Informe R, L, K, J, B e D no motor.");
+  return out;
+ }
+ function motorExample(){
+  const d=C.fresh(),v=C.add(d,"battery",30,55),m=C.add(d,"motor",350,55);
+  C.wire(d,v.id+":+",m.id+":1");C.wire(d,m.id+":2",v.id+":-");return P.create(d,"Motor DC com carga viscosa");
+ }
  function transient(project,options){
   if(!options||typeof options!=="object"||Array.isArray(options)||Object.keys(options).some(k=>!["duration","steps"].includes(k)))throw Error("Opções de transiente inválidas.");
   const duration=bounded(options.duration,"duração (s)",1e-6,1e6),steps=bounded(options.steps,"intervalos",2,1000);if(!Number.isInteger(steps))throw Error("Intervalos inteiros.");
   const dt=duration/steps,p=P.read(project),d=p.circuit,net=C.networks(d),lookup=new Map();
   net.nets.forEach((pins,i)=>pins.forEach(pin=>lookup.set(pin,i)));
-  const allowed=["battery","resistor","capacitor","inductor","breadboard","switch"],bad=d.parts.filter(x=>!allowed.includes(x.type));
+  const allowed=["battery","resistor","capacitor","inductor","breadboard","switch","motor"],bad=d.parts.filter(x=>!allowed.includes(x.type));
   if(bad.length)throw Error("Transiente RLC não suporta: "+bad.map(x=>x.id+" "+x.name).join(", "));
-  const branches=d.parts.filter(x=>x.type!=="breadboard").map(x=>({id:x.id,type:x.type,a:lookup.get(C.key(x.id,x.type==="battery"?"+":"1")),b:lookup.get(C.key(x.id,x.type==="battery"?"-":"2")),value:x.type==="capacitor"?capacitance(x.value):x.type==="inductor"?inductance(x.value):branchModel(x).value}));
-  const caps=branches.filter(x=>x.type==="capacitor"),coils=branches.filter(x=>x.type==="inductor"),sources=branches.filter(x=>x.type==="battery");
-  if((!caps.length&&!coils.length)||!sources.length)throw Error("Adicione ao menos uma fonte e um capacitor ou indutor.");
-  if(caps.length+coils.length>16)throw Error("Limite de 16 componentes reativos nesta versão.");
+  const branches=d.parts.filter(x=>x.type!=="breadboard").map(x=>({id:x.id,type:x.type,a:lookup.get(C.key(x.id,x.type==="battery"?"+":"1")),b:lookup.get(C.key(x.id,x.type==="battery"?"-":"2")),value:x.type==="capacitor"?capacitance(x.value):x.type==="inductor"?inductance(x.value):x.type==="motor"?motorParameters(x.value):branchModel(x).value}));
+  const caps=branches.filter(x=>x.type==="capacitor"),coils=branches.filter(x=>x.type==="inductor"),motors=branches.filter(x=>x.type==="motor"),sources=branches.filter(x=>x.type==="battery");
+  if((!caps.length&&!coils.length&&!motors.length)||!sources.length)throw Error("Adicione uma fonte e um capacitor, indutor ou motor DC.");
+  if(caps.length+coils.length+motors.length>16)throw Error("Limite de 16 componentes reativos nesta versão.");
   if(sources.some(x=>x.a===x.b))throw Error("Fonte em curto direto.");
   const ref=sources[0].b,active=[...new Set(branches.flatMap(x=>[x.a,x.b]))],nodes=active.filter(x=>x!==ref),idx=new Map(nodes.map((x,i)=>[x,i])),n=nodes.length+sources.length;
   if(n>32)throw Error("Limite de 32 incógnitas no modelo transiente.");
   const reach=new Set([ref]);let changed=true;while(changed){changed=false;for(const x of branches){if(reach.has(x.a)&&!reach.has(x.b)){reach.add(x.b);changed=true;}if(reach.has(x.b)&&!reach.has(x.a)){reach.add(x.a);changed=true;}}}
   if(active.some(x=>!reach.has(x)))throw Error("Ramo flutuante ou desconectado.");
+  const mechanical=new Map(motors.map(x=>{const p=x.value,q=p.J/dt+p.B+p.D,g=1/(p.R+p.L/dt+p.K*p.K/q);return [x.id,{i:0,w:0,theta:0,q,g,h:0}];}));
   const A=Array.from({length:n},()=>Array(n).fill(0)),fixed=Array(n).fill(0),stamp=(i,j,v)=>{if(i!==undefined&&j!==undefined)A[i][j]+=v;};
-  for(const x of branches.filter(x=>x.type!=="battery")){const i=idx.get(x.a),j=idx.get(x.b),g=x.type==="capacitor"?x.value/dt:x.type==="inductor"?dt/x.value:1/x.value;stamp(i,i,g);stamp(j,j,g);stamp(i,j,-g);stamp(j,i,-g);}
+  for(const x of branches.filter(x=>x.type!=="battery")){const i=idx.get(x.a),j=idx.get(x.b),g=x.type==="capacitor"?x.value/dt:x.type==="inductor"?dt/x.value:x.type==="motor"?mechanical.get(x.id).g:1/x.value;stamp(i,i,g);stamp(j,j,g);stamp(i,j,-g);stamp(j,i,-g);}
   sources.forEach((x,k)=>{const i=idx.get(x.a),j=idx.get(x.b),z=nodes.length+k;stamp(i,z,1);stamp(j,z,-1);stamp(z,i,1);stamp(z,j,-1);fixed[z]=x.value;});
   const previous=new Map([...caps,...coils].map(x=>[x.id,0])),samples=[],si=new Map(sources.map((x,i)=>[x.id,nodes.length+i]));
-  let maxKclResidualA=0,lastParts=[],lastNets=[];
+  let maxKclResidualA=0,maxMotorEnergyResidualJ=0,lastParts=[],lastNets=[];
   for(let k=1;k<=steps;k++){
    const b=fixed.slice();
    for(const x of caps){const i=idx.get(x.a),j=idx.get(x.b),history=x.value/dt*previous.get(x.id);if(i!==undefined)b[i]+=history;if(j!==undefined)b[j]-=history;}
    for(const x of coils){const i=idx.get(x.a),j=idx.get(x.b),history=previous.get(x.id);if(i!==undefined)b[i]-=history;if(j!==undefined)b[j]+=history;}
+   for(const x of motors){const p=x.value,m=mechanical.get(x.id),i=idx.get(x.a),j=idx.get(x.b);m.h=m.g*(p.L/dt*m.i-p.K*(p.J/dt/m.q)*m.w);if(i!==undefined)b[i]-=m.h;if(j!==undefined)b[j]+=m.h;}
    const sol=linear(A,b),voltage=i=>i===ref?0:sol[idx.get(i)],row={t:dt*k},balance=new Map(active.map(i=>[i,{sum:0,scale:0}]));
-   lastParts=branches.map(x=>{const voltageV=voltage(x.a)-voltage(x.b),currentA=x.type==="battery"?sol[si.get(x.id)]:x.type==="capacitor"?x.value/dt*(voltageV-previous.get(x.id)):x.type==="inductor"?previous.get(x.id)+dt/x.value*voltageV:voltageV/x.value;if(![voltageV,currentA].every(Number.isFinite))throw Error("Resultado transiente inválido.");
+   lastParts=branches.map(x=>{const voltageV=voltage(x.a)-voltage(x.b),currentA=x.type==="battery"?sol[si.get(x.id)]:x.type==="capacitor"?x.value/dt*(voltageV-previous.get(x.id)):x.type==="inductor"?previous.get(x.id)+dt/x.value*voltageV:x.type==="motor"?mechanical.get(x.id).g*voltageV+mechanical.get(x.id).h:voltageV/x.value;if(![voltageV,currentA].every(Number.isFinite))throw Error("Resultado transiente inválido.");
     if(x.type==="capacitor"){previous.set(x.id,voltageV);row[x.id+"_V"]=voltageV;row[x.id+"_A"]=currentA;row[x.id+"_J"]=.5*x.value*voltageV**2;}
     if(x.type==="inductor"){previous.set(x.id,currentA);row[x.id+"_V"]=voltageV;row[x.id+"_A"]=currentA;row[x.id+"_J"]=.5*x.value*currentA**2;}
+    if(x.type==="motor"){
+     const p=x.value,m=mechanical.get(x.id),w=(p.J/dt*m.w+p.K*currentA)/m.q,theta=m.theta+dt*w;
+     const stored=.5*(p.L*currentA**2+p.J*w**2),delta=.5*(p.L*(currentA-m.i)*(currentA+m.i)+p.J*(w-m.w)*(w+m.w)),loss=dt*(p.R*currentA**2+(p.B+p.D)*w**2),numerical=.5*(p.L*(currentA-m.i)**2+p.J*(w-m.w)**2),input=dt*voltageV*currentA,residual=input-delta-loss-numerical;
+     if(![w,theta,stored,delta,loss,numerical,input,residual].every(Number.isFinite)||Math.abs(residual)>1e-8*Math.max(1,Math.abs(input),Math.abs(delta),loss,numerical))throw Error("Balanço de energia do motor inconsistente.");
+     maxMotorEnergyResidualJ=Math.max(maxMotorEnergyResidualJ,Math.abs(residual));m.i=currentA;m.w=w;m.theta=theta;
+     Object.assign(row,{[x.id+"_V"]:voltageV,[x.id+"_A"]:currentA,[x.id+"_rpm"]:w*60/(2*Math.PI),[x.id+"_rad"]:theta,[x.id+"_Nm"]:p.K*currentA,[x.id+"_loadNm"]:p.D*w,[x.id+"_loadW"]:p.D*w*w,[x.id+"_J"]:stored,[x.id+"_backEMF_V"]:p.K*w});
+     if(Object.values(row).some(v=>!Number.isFinite(v)))throw Error("Resultado mecânico não finito.");
+    }
     const a=balance.get(x.a),b=balance.get(x.b);a.sum+=currentA;b.sum-=currentA;a.scale+=Math.abs(currentA);b.scale+=Math.abs(currentA);
     return {id:x.id,type:x.type,voltageV,currentA,powerW:voltageV*currentA};});
    for(const x of balance.values()){maxKclResidualA=Math.max(maxKclResidualA,Math.abs(x.sum));if(Math.abs(x.sum)>1e-8*Math.max(1,x.scale))throw Error("Resíduo KCL excessivo no transiente.");}
    samples.push(row);if(k===steps)lastNets=active.map(i=>({pins:net.nets[i],voltageV:voltage(i)}));
   }
-  return {model:coils.length?"rlc-network-backward-euler-v1":"rc-network-backward-euler-v1",project:p.name,dtS:dt,steps,capacitors:caps.map(x=>({id:x.id,capacitanceF:x.value,initialVoltageV:0})),inductors:coils.map(x=>({id:x.id,inductanceH:x.value,initialCurrentA:0})),samples,reference:net.nets[ref],lastParts,lastNets,maxKclResidualA,limitations:"Euler implícito de primeira ordem; capacitores e indutores ideais, estados iniciais nulos, fontes em degrau, botões fixos. Primeira amostra em dt; impulsos não resolvidos. O método introduz amortecimento numérico: reduza dt e compare convergência. Sem ESR, saturação magnética, semicondutores no transiente, firmware ou segurança física.",fabricationReady:false};
+  return {model:motors.length?"electromechanical-network-be-v1":coils.length?"rlc-network-backward-euler-v1":"rc-network-backward-euler-v1",project:p.name,dtS:dt,steps,capacitors:caps.map(x=>({id:x.id,capacitanceF:x.value,initialVoltageV:0})),inductors:coils.map(x=>({id:x.id,inductanceH:x.value,initialCurrentA:0})),...(motors.length?{motors:motors.map(x=>({id:x.id,parameters:x.value,initialCurrentA:0,initialSpeedRadS:0,initialAngleRad:0})),maxMotorEnergyResidualJ}:{}),samples,reference:net.nets[ref],lastParts,lastNets,maxKclResidualA,limitations:"Euler implícito de primeira ordem; capacitores e indutores ideais, estados iniciais nulos, fontes em degrau, botões fixos. Primeira amostra em dt; impulsos não resolvidos. O método introduz amortecimento numérico: reduza dt e compare convergência. Motor DC linear com força contraeletromotriz e carga viscosa, sem contato físico, transmissão, saturação, aquecimento ou atrito seco. Sem ESR, semicondutores no transiente, firmware ou segurança física.",fabricationReady:false};
  }
  function rc(o){const v=bounded(o.v,"fonte",0,1000),r=bounded(o.r,"resistência",.001,1e9),c=bounded(o.c,"capacitância F",1e-12,1),initial=bounded(o.initial,"tensão inicial",-1000,1000),duration=bounded(o.duration,"duração",.000001,1e6),steps=bounded(o.steps,"amostras",2,1000);if(!Number.isInteger(steps))throw Error("Amostras inteiras.");const tau=r*c;return {model:"rc-analytic-v1",tauS:tau,samples:Array.from({length:steps+1},(_,i)=>{const t=duration*i/steps,decay=Math.exp(-t/tau),voltageV=initial*decay+v*(-Math.expm1(-t/tau));return {t,voltageV,currentA:(v-initial)*decay/r};}),limitations:"RC ideal de primeira ordem, parâmetros independentes da montagem.",fabricationReady:false};}
  function thermal(o){const ambient=bounded(o.ambient,"ambiente",-50,100),initial=bounded(o.initial,"inicial",-50,150),target=bounded(o.target,"alvo",-50,150),band=bounded(o.band,"meia banda",.01,50),watts=bounded(o.watts,"potência",0,1000),r=bounded(o.r,"resistência térmica",.001,100),capacity=bounded(o.capacity,"capacidade térmica",.01,1e6),dt=bounded(o.dt,"passo",.001,60),steps=bounded(o.steps,"passos",1,10000);if(!Number.isInteger(steps))throw Error("Passos inteiros.");let temp=initial,on=0,energyJ=0;const samples=[{t:0,tempC:temp,heater:0,energyJ}];for(let i=1;i<=steps;i++){on=temp<=target-band?1:temp>=target+band?0:on;const eq=ambient+on*watts*r;temp+=(eq-temp)*(-Math.expm1(-dt/(r*capacity)));energyJ+=on*watts*dt;samples.push({t:i*dt,tempC:temp,heater:on,energyJ});}return {model:"thermal-hysteresis-v1",samples,energyJ,limitations:"Modelo térmico concentrado e controle discreto; não é firmware nem CFD. Estado heater representa o intervalo anterior.",fabricationReady:false};}
@@ -134,6 +159,6 @@ function simulationCore(C,P){
   if(![voltageV,part.currentA,part.powerW].every(Number.isFinite))throw Error("Medição inválida.");
   return {red,black,voltageV,component:id,currentA:part.currentA,powerW:part.powerW};
  }
- return {dc,dividerExample,ledExample,rc,thermal,value,measure,capacitance,inductance,transient,transientExample,rlcExample};
+ return {dc,dividerExample,ledExample,rc,thermal,value,measure,capacitance,inductance,transient,transientExample,rlcExample,motorParameters,motorExample};
 }
 if(typeof module!=='undefined')module.exports=simulationCore;
