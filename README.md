@@ -11,6 +11,7 @@ Bancada local de invenções tecnológicas: eletrônica, microcontroladores, con
 **Estado: desenvolvimento / importação parcial.** O pacote PROGRAMA(1).rar foi analisado e organizado localmente. Os arquivos completos de execução ainda não estão publicados nesta revisão. O material-base de terceiros está registrado como submódulos, não como integração homologada.
 
 - [Apresentação](index.html)
+- [Oficina de circuitos experimental (editor independente, sem firmware)](PROGRAMA/web/oficina_circuitos/index.html)
 - [Documentação consolidada e homologação](documentos/PROJETO.md)
 - [Desenho original](DESENHO.md)
 - [Pedidos de 02/12](PEDIDOS_DO_DOUG_02DEZ.md)
