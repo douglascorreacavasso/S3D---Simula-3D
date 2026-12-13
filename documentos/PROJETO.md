@@ -2,6 +2,100 @@
 
 Autor: Douglas Corrêa Cavasso. Desenvolvido com apoio de ferramentas de IA.
 
+## 2026-12-13 — pesquisa cruzada de expansão: laboratório de invenções e mini-oficinas
+
+**Natureza:** levantamento e arquitetura propostos, não implementação ou homologação. Consulta às documentações públicas abaixo em 13/12/2026, cruzada com DESENHO.md, PEDIDOS_DO_DOUG_02DEZ.md, MATERIAL_BASE/manifest.json e a oficina experimental publicada. Sem instalações ou novos motores nesta etapa.
+
+### Decisão de escopo
+S3D é uma bancada universal para inventar, conectar, testar e fabricar dispositivos tecnológicos; ROBOFICINA especializa robótica, MECANIKA especializa mecanismos, SCAN3D digitalização e Mesa 3D fabricação. Não substituir esses produtos. Arduino é opção, não pré-requisito. Uma invenção pode começar em qualquer oficina e passar às demais no mesmo projeto. Não criar uma aba vazia para cada tema; grupos com mini-oficinas e ferramentas contextuais. Preservar as 11 abas existentes no pacote original e seus dados; migração somente após inventário executável. Nomes e prioridades abaixo são propostas.
+
+### Diagnóstico de partida
+- Oficina experimental: 17 tipos fixos mais definição livre, fios, redes, JSON, sketch armazenado, sem emulação/solver/PCB. Limites atuais 200 componentes, 500 fios, 100 pinos por componente; coordenadas limitadas. 12 testes anteriores de modelo, não de navegador. Não declarar catálogo universal pronto.
+- Arquivo original: módulos catálogo, foto, aulas, placas, construção, Lego, mesa e worker. Importação integral e núcleo _COMUM/_NUCLEO_ROBOS continuam pendentes; suíte anterior bloqueada. Acervo Box2D, Matter.js, Box3D, Piccolo e Logisim Evolution é referência fixada, não integração.
+- Prioridade P0: recuperar núcleo, tornar build reproduzível, publicar fonte completa sem dados pessoais, testar execução e regressão; inventariar dependências/licenças/versões. Não substituir motor existente sem medir.
+
+### Matriz de mini-oficinas
+P1 = núcleo de construção; P2 = integração e uso aplicado; P3 = expansão especializada condicionada à utilidade, maturidade e recursos.
+
+| ID | Grupo / mini-oficina | Prioridade | Entrega funcional e teste mínimo |
+|---|---|---|---|
+| E01 | Eletrônica / Arduino e MCU | P1 | Montagem com fios, pinagem oficial, bibliotecas, compilação e depuração; Blink, botão, PWM, UART e I2C comparados ao hardware. |
+| E02 | Eletrônica / protoboard livre | P1 | Encaixe nos furos, trilhos, fios coloridos, múltiplas placas ou nenhuma; continuidade real do modelo e curto reconhecido. |
+| E03 | Eletrônica / esquemáticos | P1 | Símbolos, etiquetas, redes, hierarquia e ERC; ida/volta protoboard-esquema sem perda de netlist. |
+| E04 | Eletrônica / analógica | P1 | DC, AC, transitório, varredura e tolerância; divisor e RC comparados à teoria e referência SPICE. |
+| E05 | Eletrônica / lógica digital | P1 | Portas, flip-flops, contadores, memória, clocks; tabela-verdade e sequência esperadas. |
+| E06 | Eletrônica / PCB | P2 | Contorno, camadas, footprints, vias, trilhas, ERC/DRC e Gerber/Excellon; abrir exportação no KiCad e conferir redes. |
+| E07 | Eletrônica / criação de peças e placas | P1 | Pinos, símbolo, desenho, footprint, 3D, datasheet e modelo separados; peça própria salva/reutilizada. |
+| E08 | Eletrônica / programação de chips | P2 | Perfis AVR, ARM, ESP, RP2040 etc. com suporte declarado por periférico; compilar para alvo correto e conferir memória/firmware. |
+| E09 | Eletrônica / instrumentos | P1 | Multímetro, fonte, osciloscópio, gerador, analisador lógico, serial; sinais calculados pelo motor, unidades e erros medidos. |
+| E10 | Eletrônica / bancada de reparo | P2 | Identificar componentes por foto, marcar hipótese, continuidade medida com instrumento autorizado, roteiro e relatório; reconstrução de placa conhecida com incertezas. |
+| E11 | Eletrônica / soldagem e montagem | P2 | Sequência de montagem, polaridade, footprint e inspeção virtual; detectar componente invertido e peça ausente. |
+| E12 | Eletrônica / FPGA e chips digitais | P3 | HDL, síntese e simulação de lógica; contador Verilog com testbench; não prometer fabricação de silício. |
+| F01 | Física e mecânica / mesa universal 3D | P1 | Gravidade, atrito, colisão, massa, articulações; queda livre e pêndulo de referência, pause/step/reset. |
+| F02 | Física e mecânica / eletromecânica | P2 | Motores, servos, relés, correias, polias, engrenagens; medir RPM, torque, energia e acoplamento elétrico. |
+| F03 | Física e mecânica / Lego Technic e construção modular | P2 | Biblioteca por encaixe/dimensão, restrições e lista de peças; eixo e par de engrenagens montados sem interpenetração. |
+| F04 | Física e mecânica / sensores e atuadores | P2 | Distância, temperatura, luz, IMU, encoder, fim de curso, ruído e calibração; sensor virtual alimenta firmware em circuito fechado. |
+| F05 | Física e mecânica / robôs e drones | P2 | Testar dispositivos no ambiente geral; passar projetos especializados à ROBOFICINA; evitar duplicar estúdio robótico. |
+| F06 | Física e mecânica / carcaça e montagem 3D | P2 | Medidas, encaixes, suportes, furos, folgas e interferência PCB; STEP/STL para SCAN3D/Mesa 3D quando compatível. |
+| F07 | Física e mecânica / hidráulica e pneumática | P3 | Válvulas, bombas, cilindros, reservatórios e modelos 1D; comparar vazão e pressão com referência. |
+| F08 | Física e mecânica / térmica e refrigeração | P3 | Dissipação, ventilação e rede térmica concentrada; curva térmica de potência conhecida, sem fingir CFD. |
+| F09 | Física e mecânica / materiais e esforços | P3 | Massa, resistência e deformação aproximada com unidades; teste de viga e integração externa quando exigir elementos finitos. |
+| A01 | Automação / lógica de controle | P2 | Regras, máquinas de estado, temporização, PID e gráficos; controle de temperatura simulado e análise de estabilidade. |
+| A02 | Automação / IoT e painéis | P2 | MQTT local, fluxos, dashboards, alarmes, registros; sensor virtual publica e atuador reage em ambiente isolado. |
+| A03 | Automação / PLC e fábrica | P3 | Ladder, esteiras, sensores, contadores e intertravamentos virtuais; separar peças em esteira por sinal de sensor. |
+| A04 | Automação / casa e agricultura | P2 | Iluminação, irrigação, ventilação, calendário, falhas de sensores; irrigação automática com cenário reproduzível. |
+| A05 | Automação / sistemas distribuídos e redes | P3 | Topologias, latência, perda, quedas e reconexão; comparar entrega de mensagens em cenários controlados. |
+| D01 | Dispositivos / Android virtual | P2 | Perfis AVD, APK de teste autorizado, sensores e redes; três instâncias executam app de teste sem misturar dados; limite por RAM. |
+| D02 | Dispositivos / controle remoto e HMI | P2 | Botões, joysticks, telemetria, USB/BLE/Wi-Fi em dispositivos próprios; pareamento explícito e parada de segurança. |
+| D03 | Dispositivos / laboratório de interfaces e barramentos | P2 | UART, SPI, I2C, CAN, USB conforme suporte; registrar e decodificar tráfego de bancada autorizado. |
+| D04 | Dispositivos / hardware real (HIL) | P2 | Detecção passiva USB, VID/PID, porta, perfis, consentimento para gravação; firmware aciona ambiente virtual com limites. Não energizar placa desconhecida. |
+| D05 | Dispositivos / rádio e RF | P3 | Modelos de canal, atenuação e antenas com solvers dedicados; comunicação simulada dentro de ambiente autorizado. |
+| D06 | Dispositivos / áudio e sinais | P2 | Osciladores, filtros, amplificadores de baixa tensão, microfone e alto-falante modelados; resposta em frequência verificável; exemplo do megafone. |
+| D07 | Dispositivos / iluminação e óptica | P3 | LED, fotodiodo, lentes e sensores; geometria aproximada inicialmente; validar intensidade/distância. |
+| P01 | Energia / fontes e distribuição DC | P2 | Reguladores, conversores, potência, perdas, orçamento e polaridade; balanço de potência. |
+| P02 | Energia / baterias e autonomia | P2 | Carga, consumo, estado de carga e cenários; descarga comparada a modelo documentado; não certificar baterias reais. |
+| P03 | Energia / solar e armazenamento | P3 | Irradiação, perfil de carga, conversão e armazenamento; balanço energético diário com premissas declaradas. |
+| T01 | Laboratório / experimentos e comparação | P1 | Parâmetros, tolerâncias, cenários determinísticos, medição, gráficos, repetição e comparação; reprodução com semente e versão. |
+| T02 | Laboratório / diagnóstico e falhas simuladas | P2 | Circuito aberto, curto virtual, sensor travado, queda de tensão e comunicação perdida; detectar falha conhecida com evidência. |
+| T03 | Laboratório / oficina de invenções assistida | P2 | Do objetivo ao circuito, lista de peças, dimensões, alternativas e hipóteses; aprovação humana e verificação pelos motores. |
+| T04 | Laboratório / fabricação e custos | P2 | BOM, estoque pessoal, substituição por limites, estimativa por preços datados, exportação de modelos e arquivos PCB; não duplicar fatiador. |
+| T05 | Laboratório / modo aula | P1 | Aulas interativas com as ferramentas reais, progressão, explicação de erro e exercícios; avaliação de circuito e resultado. |
+
+### Referências cruzadas (fontes primárias e candidatas)
+- Tinkercad Circuits: https://www.tinkercad.com/circuits — montagem visual e programação didática; não descrevê-lo como exclusivamente Arduino.
+- Wokwi: https://docs.wokwi.com/getting-started/supported-hardware e https://docs.wokwi.com/chips-api/getting-started — lista de hardware e extensão de chips; não presumir simulação de qualquer placa ou reutilização do serviço.
+- Fritzing: https://fritzing.org/learning/get-started e https://fritzing.org/learning/get-started/part-creator — vistas físicas, esquema, PCB e peças próprias.
+- KiCad: https://docs.kicad.org/10.0/en/introduction/introduction.html e https://klc.kicad.org/ — verificações, simulação, bibliotecas e fabricação; licença individual antes de importar.
+- ngspice: https://ngspice.sourceforge.io/presentation.html e Qucs-S: https://qucs-s-help.readthedocs.io/en/latest/welcome/what-is-qucs-s.html — circuitos mistos e análise paramétrica; RF exige modelo adequado.
+- Arduino CLI: https://arduino.github.io/arduino-cli/latest/getting-started/ — compilação, seleção de alvo e upload controlado.
+- Renode: https://antmicro.com/platforms/renode/ e ESP QEMU: https://docs.zephyrproject.org/latest/boards/espressif/common/qemu.html — emulação por perfil/periférico; Wi-Fi/BLE não presumidos.
+- Logisim Evolution: https://github.com/logisim-evolution/logisim-evolution — ensino de lógica; referência já existente. Avaliar licença.
+- PulseView: https://sigrok.org/wiki/PulseView — captura e análise de sinais; referência de interface/instrumentação.
+- Webots: https://www.cyberbotics.com/doc/guide/sensors e Gazebo: https://gazebosim.org/libs/sim/ — sensores, ruído e extensibilidade em cenários físicos.
+- FreeCAD: https://www.freecad.org/features/ — modelagem paramétrica e formatos de intercâmbio; integrar em vez de duplicar CAD completo.
+- Modelica: https://build.openmodelica.org/Documentation/Modelica.html e FMI: https://fmi-standard.org/docs/3.0.2/ — domínios físicos e interfaces de co-simulação; FMI não fornece o algoritmo orquestrador.
+- Android Emulator: https://developer.android.com/studio/run/managing-avds e https://developer.android.com/studio/run/emulator-extended-controls — AVD, controles e sensores, com limitações reais do ambiente.
+- Node-RED: https://nodered.org/docs/developing-flows/flow-structure — fluxos de automação e módulos reutilizáveis.
+- Factory I/O: https://docs.factoryio.com/ — automação industrial 3D como referência comercial, não motor redistribuível.
+- ns-3: https://www2.nsnam.org/about/what-is-ns-3/ — simulação discreta de redes.
+- PyBaMM: https://docs.pybamm.org/en/stable/index.html — modelagem de baterias avançada opcional.
+- openEMS: https://www.openems.de/ — eletromagnetismo FDTD, somente se houver necessidade e validação.
+- PlatformIO: https://docs.platformio.org/en/stable/advanced/unit-testing/index.html — testes de firmware local e em hardware.
+
+### Arquitetura e melhorias transversais
+Um documento de projeto versionado, com IDs persistentes de componentes, redes, firmware, corpos físicos, cenários, medições, fontes e artefatos; separar parâmetros, visualização e estado do motor. Não fundir indiscriminadamente formatos proprietários. Adaptadores para legado JSON, SPICE, KiCad, STEP/STL e barramentos. Catálogo local pesquisável por função, código e encapsulamento; registrar origem, revisão, licença, datasheet, pinagem, tensões, tolerância, símbolo, footprint, geometria e modelo. Classificar cada peça: visual, conectável, aproximada, validada; somente habilitar simulação quando existir modelo compatível. Nunca afirmar cobertura literal de todos os componentes do mercado.
+
+Motor de circuitos analógico/digital + firmware + física + eventos de rede com relógio lógico, sincronização de passos, amostragem, interpolação quando justificável, tratamento de convergência e estados de falha. Separar atualização visual e simulação; registrar versão, unidade SI, precisão e limites. FMI candidato futuro, não dependência obrigatória. Reaproveitar núcleo compartilhado antes de qualquer escolha; não usar simultaneamente dois solvers da mesma finalidade sem motivo. Gerenciar motores e bibliotecas sob demanda; quotas e isolamento de Android e compilação; operação offline por padrão, download explícito de dependências verificadas. Controle de recursos, logs locais, cancelamento, snapshots, autosave, migração e rollback. Interface PT/EN, tooltips, teclado, zoom, modo aula e simples/avançado. Não anunciar botão sem implementação; páginas de apresentação são distintas do app local.
+
+Segurança: diagnóstico apenas em hardware autorizado, sem aplicar pulso de energia a placa desconhecida. Upload de firmware e acesso a portas com confirmação, limites e backup quando possível. APKs e localização sintética apenas em ambientes de teste autorizados, sem rastreio oculto ou contorno de controles de terceiros. Arquivos de bibliotecas/modelos importados não executam scripts automaticamente. Auditoria de licenças e dependências; não copiar identidade visual de concorrentes. Não tratar simulação como certificação elétrica ou fabricação segura.
+
+### Sequência de homologação
+G0: recuperar fonte/núcleo e verificar versão, build e regressões. G1: fluxo mínimo E01/E02/E03/E07/E09 — LED e botão, guardar/reabrir; conexão e firmware efetivos. G2: circuito analógico independente, testes de lógica e instrumentos medidos. G3: integrar mesa 3D, sensor/atuador e placa, repetir cenários. G4: PCB, carcaça, BOM e exportação validados com ferramentas independentes. G5: automação/IoT, Android e HIL autorizados; testar carga e isolamento. G6: módulos P3 apenas após uso demonstrado e testes de referência. Em cada gate: testar regressões, UI real, acessibilidade, PT/EN, instalação/atualização nos SO declarados, desempenho, segurança, logs e documentação conforme protocolo.
+
+Projetos de aceitação integrados: 1) luz automática sem MCU; 2) LED e botão Arduino; 3) controlador de ventilação com sensor e motor virtual; 4) megafone com circuito, áudio e carcaça; 5) placa própria de baixa tensão com BOM/DRC; 6) irrigação IoT simulada; 7) três Androids de teste comandando um dispositivo autorizado; 8) esteira automatizada. Medir resultados reais, não quantidade inventada de ciclos.
+
+**Resultado da rodada:** pesquisa e planejamento concluídos no escopo acima. Nenhuma oficina adicional foi implementada; não há novo instalador nem homologação funcional. As propostas P3 são opcionais e não devem atrasar o núcleo.
+
 ## 2026-12-13 — oficina de circuitos experimental: mimetismo funcional e levantamento
 A oficina deverá ser utilizável sem robô, inclusive sem microcontrolador. As referências são de comportamento e fluxo, não cópia de código ou identidade comercial.
 
