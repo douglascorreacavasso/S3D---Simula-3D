@@ -1,0 +1,73 @@
+{
+  "format": 1,
+  "source": "MATERIAL_BASE.rar",
+  "source_sha256": "adefaff52c9f5e9182dff850e0a7765575d3682f22ffea458c6a3ce49b11a965",
+  "import_date": "2026-12-13",
+  "unique_source_files": 8334,
+  "duplicate_files_verified": 5344,
+  "duplicates_different": 0,
+  "checksum_method": "SHA256 of sorted relative POSIX paths UTF-8 + NUL + file SHA256 hex + LF; excludes archive wrapper and provenance notes",
+  "sources": [
+    {
+      "path": "MATERIAL_BASE/fisica_2d/box2d",
+      "repo": "erincatto/box2d",
+      "commit": "2b14ae3feebce864131e24799e3c1c5484b431bc",
+      "license": "MIT",
+      "files": 331,
+      "bytes": 5509537,
+      "tree_sha256": "0550020a220472522376e1529f43d3c9b2d5a4ecd13887abebc657d6604de44a",
+      "source_archive": "https://github.com/erincatto/box2d/archive/2b14ae3feebce864131e24799e3c1c5484b431bc.zip",
+      "status": "referencia; nao integrada; auditoria pendente"
+    },
+    {
+      "path": "MATERIAL_BASE/fisica_2d/matter-js",
+      "repo": "liabru/matter-js",
+      "commit": "b8ee71cd7f9b49f53639ddaedd6254f1929bcbe5",
+      "license": "MIT",
+      "files": 122,
+      "bytes": 2110348,
+      "tree_sha256": "89fa4115502b6630ed825a17bb14366c597818235e15175db55f26d6dd8cb857",
+      "source_archive": "https://github.com/liabru/matter-js/archive/b8ee71cd7f9b49f53639ddaedd6254f1929bcbe5.zip",
+      "status": "referencia; nao integrada; auditoria pendente"
+    },
+    {
+      "path": "MATERIAL_BASE/fisica_3d/box3d",
+      "repo": "erincatto/box3d",
+      "commit": "8f3b2e12eb6d84c92eb0b8d6cf78726a06969adf",
+      "license": "MIT",
+      "files": 457,
+      "bytes": 13674761,
+      "tree_sha256": "b07e4da5d792c82f671b236a8d528b6b75a8a134f3bd516e497f2b535606e59d",
+      "source_archive": "https://github.com/erincatto/box3d/archive/8f3b2e12eb6d84c92eb0b8d6cf78726a06969adf.zip",
+      "status": "referencia; nao integrada; auditoria pendente"
+    },
+    {
+      "path": "MATERIAL_BASE/renderizacao/piccolo",
+      "repo": "BoomingTech/Piccolo",
+      "commit": "f5053707fed4d3f94d270a436fb0d3a8ae54e3e5",
+      "license": "MIT",
+      "files": 2995,
+      "bytes": 495869047,
+      "tree_sha256": "777ef74c59b988302ea92154dee74ea0aa652e01cc43f580a722f886f8df277e",
+      "source_archive": "https://github.com/BoomingTech/Piccolo/archive/f5053707fed4d3f94d270a436fb0d3a8ae54e3e5.zip",
+      "status": "referencia; nao integrada; auditoria pendente"
+    },
+    {
+      "path": "MATERIAL_BASE/referencias_copyleft/logisim-evolution",
+      "repo": "logisim-evolution/logisim-evolution",
+      "commit": "35c1e29043a8390d6cdfa850276f34909b050d3d",
+      "license": "GPL-3.0",
+      "files": 4429,
+      "bytes": 69780808,
+      "tree_sha256": "04dc878c2ce56b9f2ffad72492eb6f9650a19b964163636518bbd9ccb73f4635",
+      "source_archive": "https://github.com/logisim-evolution/logisim-evolution/archive/35c1e29043a8390d6cdfa850276f34909b050d3d.zip",
+      "status": "referencia; nao integrada; auditoria pendente"
+    }
+  ],
+  "external_only": [
+    {
+      "repo": "melonjs/melonJS",
+      "reason": "Marcado como baixado para outro projeto; ausente do arquivo enviado."
+    }
+  ]
+}

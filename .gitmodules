@@ -1,0 +1,15 @@
+[submodule "MATERIAL_BASE/fisica_2d/box2d"]
+	path = MATERIAL_BASE/fisica_2d/box2d
+	url = https://github.com/erincatto/box2d.git
+[submodule "MATERIAL_BASE/fisica_2d/matter-js"]
+	path = MATERIAL_BASE/fisica_2d/matter-js
+	url = https://github.com/liabru/matter-js.git
+[submodule "MATERIAL_BASE/fisica_3d/box3d"]
+	path = MATERIAL_BASE/fisica_3d/box3d
+	url = https://github.com/erincatto/box3d.git
+[submodule "MATERIAL_BASE/renderizacao/piccolo"]
+	path = MATERIAL_BASE/renderizacao/piccolo
+	url = https://github.com/BoomingTech/Piccolo.git
+[submodule "MATERIAL_BASE/referencias_copyleft/logisim-evolution"]
+	path = MATERIAL_BASE/referencias_copyleft/logisim-evolution
+	url = https://github.com/logisim-evolution/logisim-evolution.git
