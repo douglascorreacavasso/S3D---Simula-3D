@@ -1,0 +1,15 @@
+/* S3D: tutorial não modal; preserva a interação com a bancada. */
+#s3d-guide{font:inherit;padding:9px 14px;border-radius:8px;border:1px solid #77e8d6;background:#153f48;color:#eaffff;cursor:pointer;margin:8px 0;min-height:44px}
+#s3d-tour-panel{position:fixed;right:12px;bottom:12px;width:min(440px,calc(100vw - 24px));max-height:52vh;overflow:auto;box-sizing:border-box;z-index:2147483000;background:#132638;color:#edf8ff;border:2px solid #78ebd6;border-radius:14px;padding:16px;box-shadow:0 8px 36px #0009;font:15px/1.5 system-ui,sans-serif}
+#s3d-tour-panel[hidden],.s3d-tour-arrow[hidden]{display:none!important}
+#s3d-tour-panel h2{font-size:1.18rem;margin:8px 0;color:#f1fcff}
+#s3d-tour-panel p{margin:8px 0}
+#s3d-tour-panel progress{width:100%;height:8px;accent-color:#77e8d6}
+.s3d-tour-head,.s3d-tour-nav{display:flex;align-items:center;gap:8px;flex-wrap:wrap;justify-content:space-between}
+#s3d-tour-panel button{font:inherit;min-height:44px;padding:8px 12px;background:#244458;color:#f5fcff;border:1px solid #86b7ca;border-radius:7px;cursor:pointer}
+#s3d-tour-panel button:disabled{opacity:.45;cursor:default}
+#s3d-tour-panel button:focus-visible,#s3d-guide:focus-visible{outline:3px solid #ffce70;outline-offset:3px}
+.s3d-tour-hint{font-size:.85rem;color:#b5d6df}
+.s3d-tour-target{outline:3px solid #ffd166!important;outline-offset:3px!important;scroll-margin:24px}
+.s3d-tour-arrow{position:fixed;z-index:2147482999;font:22px/20px system-ui;color:#ffd166;text-shadow:0 1px 4px #000;pointer-events:none}
+@media(max-width:550px){#s3d-tour-panel{padding:12px;max-height:46vh}.s3d-tour-nav{justify-content:flex-start}}

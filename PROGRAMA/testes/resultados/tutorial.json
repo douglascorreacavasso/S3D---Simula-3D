@@ -1,0 +1,75 @@
+{
+  "total": 8018,
+  "passed": 8018,
+  "failed": 0,
+  "groups": {
+    "tutorial": {
+      "pass": 13,
+      "fail": 0
+    },
+    "tutorial-navigation": {
+      "pass": 5000,
+      "fail": 0
+    },
+    "meter": {
+      "pass": 5,
+      "fail": 0
+    },
+    "meter-parametric": {
+      "pass": 3000,
+      "fail": 0
+    }
+  },
+  "failures": [],
+  "seed": 20261213,
+  "steps": 41,
+  "regressions": [
+    {
+      "path": "PROGRAMA/testes/teste_oficina_circuitos.cjs",
+      "passed": 12,
+      "failed": 0
+    },
+    {
+      "path": "PROGRAMA/testes/teste_integracao_50000.cjs",
+      "passed": 50000,
+      "failed": 0
+    },
+    {
+      "path": "PROGRAMA/testes/teste_oficinas.cjs",
+      "passed": 10206,
+      "failed": 0
+    },
+    {
+      "path": "PROGRAMA/testes/teste_simulacao.cjs",
+      "passed": 15014,
+      "failed": 0
+    }
+  ],
+  "staticChecks": [
+    {
+      "path": "PROGRAMA/web/oficina_circuitos/index.html",
+      "steps": 12,
+      "inlineScripts": 2,
+      "ids": 21
+    },
+    {
+      "path": "PROGRAMA/web/projeto/index.html",
+      "steps": 8,
+      "inlineScripts": 2,
+      "ids": 26
+    },
+    {
+      "path": "PROGRAMA/web/oficinas/index.html",
+      "steps": 11,
+      "inlineScripts": 2,
+      "ids": 33
+    },
+    {
+      "path": "PROGRAMA/web/simulacao/index.html",
+      "steps": 10,
+      "inlineScripts": 2,
+      "ids": 22
+    }
+  ],
+  "environment": "V8 isolado; máquina de estados, cálculo numérico e inspeção estática de HTML, sem navegador real"
+}

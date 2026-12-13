@@ -6,6 +6,8 @@
 
 ## Português (Brasil)
 
+As quatro interfaces experimentais incluem o botão **Como usar — passo a passo**: tutorial interativo com destaque dos controles, avanço, retorno e encerramento livre. O simulador DC também possui medições virtuais de tensão, corrente de ramo e potência.
+
 - [Simulações numéricas experimentais](PROGRAMA/web/simulacao/index.html): DC de circuitos resistivos montados, RC parametrizado e controle térmico; sem emulação de MCU.
 
 - [Mini-oficinas experimentais](PROGRAMA/web/oficinas/index.html): catálogo das 41 áreas, ferramentas matemáticas iniciais, sessão compartilhada e relatório. Não são 41 simuladores completos.

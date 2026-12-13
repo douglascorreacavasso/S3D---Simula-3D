@@ -43,6 +43,14 @@ function simulationCore(C,P){
  function dividerExample(){const d=C.fresh(),v=C.add(d,"battery",30,55),r1=C.add(d,"resistor",350,55),r2=C.add(d,"resistor",350,250);r1.value="1 kΩ";r2.value="2 kΩ";C.wire(d,v.id+":+",r1.id+":1");C.wire(d,r1.id+":2",r2.id+":1");C.wire(d,r2.id+":2",v.id+":-");return P.create(d,"Divisor DC — sem Arduino");}
  function rc(o){const v=bounded(o.v,"fonte",0,1000),r=bounded(o.r,"resistência",.001,1e9),c=bounded(o.c,"capacitância F",1e-12,1),initial=bounded(o.initial,"tensão inicial",-1000,1000),duration=bounded(o.duration,"duração",.000001,1e6),steps=bounded(o.steps,"amostras",2,1000);if(!Number.isInteger(steps))throw Error("Amostras inteiras.");const tau=r*c;return {model:"rc-analytic-v1",tauS:tau,samples:Array.from({length:steps+1},(_,i)=>{const t=duration*i/steps,voltageV=initial+(v-initial)*(-Math.expm1(-t/tau));return {t,voltageV,currentA:(v-voltageV)/r};}),limitations:"RC ideal de primeira ordem, parâmetros independentes da montagem.",fabricationReady:false};}
  function thermal(o){const ambient=bounded(o.ambient,"ambiente",-50,100),initial=bounded(o.initial,"inicial",-50,150),target=bounded(o.target,"alvo",-50,150),band=bounded(o.band,"meia banda",.01,50),watts=bounded(o.watts,"potência",0,1000),r=bounded(o.r,"resistência térmica",.001,100),capacity=bounded(o.capacity,"capacidade térmica",.01,1e6),dt=bounded(o.dt,"passo",.001,60),steps=bounded(o.steps,"passos",1,10000);if(!Number.isInteger(steps))throw Error("Passos inteiros.");let temp=initial,on=0,energyJ=0;const samples=[{t:0,tempC:temp,heater:0,energyJ}];for(let i=1;i<=steps;i++){on=temp<=target-band?1:temp>=target+band?0:on;const eq=ambient+on*watts*r;temp+=(eq-temp)*(-Math.expm1(-dt/(r*capacity)));energyJ+=on*watts*dt;samples.push({t:i*dt,tempC:temp,heater:on,energyJ});}return {model:"thermal-hysteresis-v1",samples,energyJ,limitations:"Modelo térmico concentrado e controle discreto; não é firmware nem CFD. Estado heater representa o intervalo anterior.",fabricationReady:false};}
- return {dc,dividerExample,rc,thermal,value};
+ function measure(result,red,black,id){
+  if(!result||result.model!=="dc-linear-mna-v1"||!Array.isArray(result.nets)||!Array.isArray(result.parts))throw Error("Resultado DC necessário.");
+  const a=result.nets.find(n=>n.pins.includes(red)),b=result.nets.find(n=>n.pins.includes(black)),part=result.parts.find(p=>p.id===id);
+  if(!a||!b||!part)throw Error("Terminal ou componente não disponível no resultado DC.");
+  const voltageV=a.voltageV-b.voltageV;
+  if(![voltageV,part.currentA,part.powerW].every(Number.isFinite))throw Error("Medição inválida.");
+  return {red,black,voltageV,component:id,currentA:part.currentA,powerW:part.powerW};
+ }
+ return {dc,dividerExample,rc,thermal,value,measure};
 }
 if(typeof module!=='undefined')module.exports=simulationCore;

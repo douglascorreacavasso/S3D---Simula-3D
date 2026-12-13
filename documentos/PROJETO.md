@@ -2,6 +2,13 @@
 
 Autor: Douglas Corrêa Cavasso. Desenvolvido com apoio de ferramentas de IA.
 
+## 2026-12-13 — tutorial interativo e instrumentos DC
+- Botão **Como usar — passo a passo** nas quatro interfaces experimentais publicadas (circuitos, laboratório, mini-oficinas, simulação). 41 etapas: destaque do controle real, seta, deslocamento até o alvo, contador, progresso, Voltar, Avançar, Concluir, Finalizar, Fechar e Esc. Abre quando solicitado, não executa comandos nem altera a montagem. Painel não modal; alvos ocultos recebem explicação contextual. Setas do teclado dentro do tutorial; foco retornado ao sair. Português. Navegação/visual ainda não homologada em navegador. Módulo compartilhado em PROGRAMA/web/ajuda.
+- Instrumento virtual DC: selecionar ponta vermelha e preta entre terminais resolvidos, medir diferença de potencial; consultar corrente e potência de um ramo já calculado. Não simula carga do voltímetro ou ligação de amperímetro. Limpa resultados quando o modelo/projeto muda.
+- Proteção contra perda de sketch em projetos sem componentes; confirmação na substituição por importação do editor; restauração do nome no desfazer e nome padrão ao iniciar montagem. Alterações de interface verificadas estaticamente, não executadas em DOM real.
+- Testes novos: 8018 aprovados, 0 falhas; 5.000 sequências de navegação da máquina de estados (20 ações cada), 3.000 cenários de medição paramétrica e verificações específicas. Regressões: 75232 aprovadas. V8 isolado; não comprova interface, hardware, instaladores ou programa original completo. Relatório em PROGRAMA/testes/resultados/tutorial.json.
+- O núcleo original _NUCLEO_ROBOS e a importação completa do aplicativo desktop continuam pendentes. Não declarar homologação integral.
+
 ## 2026-12-13 — melhoria do motor de simulação
 - [Simulador experimental](../PROGRAMA/web/simulacao/index.html): primeira solução elétrica DC baseada nas redes da montagem (análise nodal modificada, fontes de tensão ideais e resistores; protoboard como conexão). Calcula tensão por rede, corrente e potência de cada ramo, com referência no terminal negativo da primeira fonte. Verifica resíduos e balanço de potência, rejeita fontes em curto, modelos não suportados, sistemas singulares e ramos flutuantes; limite de 150 incógnitas. Não é SPICE completo. A fonte DC e resistores podem ser montados sem Arduino no editor e importados via JSON.
 - RC ideal: série temporal de carga/descarga, constante de tempo e corrente; parâmetros fornecidos pelo usuário, não derivados do circuito. Controle térmico: modelo concentrado de primeira ordem com histerese discreta, série de temperatura, estado do aquecedor e energia. Não é firmware, CFD nem motor 3D.
