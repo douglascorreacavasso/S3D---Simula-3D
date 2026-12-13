@@ -1,0 +1,66 @@
+{
+  "total": 12009,
+  "passed": 12009,
+  "failed": 0,
+  "groups": {
+    "units": {
+      "pass": 1,
+      "fail": 0
+    },
+    "reference": {
+      "pass": 1,
+      "fail": 0
+    },
+    "convergence": {
+      "pass": 1,
+      "fail": 0
+    },
+    "no capacitor": {
+      "pass": 1,
+      "fail": 0
+    },
+    "unsupported": {
+      "pass": 1,
+      "fail": 0
+    },
+    "bad duration": {
+      "pass": 1,
+      "fail": 0
+    },
+    "fraction steps": {
+      "pass": 1,
+      "fail": 0
+    },
+    "floating": {
+      "pass": 1,
+      "fail": 0
+    },
+    "shorted source": {
+      "pass": 1,
+      "fail": 0
+    },
+    "single RC": {
+      "pass": 4000,
+      "fail": 0
+    },
+    "parallel capacitors": {
+      "pass": 4000,
+      "fail": 0
+    },
+    "series capacitors": {
+      "pass": 4000,
+      "fail": 0
+    }
+  },
+  "failures": [],
+  "seed": "0x123dec26",
+  "staticChecks": [
+    {
+      "p": "PROGRAMA/web/simulacao/index.html",
+      "scripts": 2,
+      "ids": 24
+    }
+  ],
+  "environment": "V8 isolado; comparação analítica discreta, casos sintéticos, sem navegador ou SPICE independente",
+  "reference": "https://qucs.github.io/tech/node26.html"
+}

@@ -220,7 +220,7 @@ const S3D_GUIDES={
     [
       "mode",
       "Escolha o modelo",
-      "DC usa a montagem de componentes suportados; RC e térmico usam parâmetros independentes. Não há emulação de Arduino nesta bancada."
+      "DC e Transiente RC usam a montagem de componentes suportados; RC parametrizado e térmico são independentes. Não há emulação de Arduino nesta bancada."
     ],
     [
       "demo",
@@ -249,8 +249,8 @@ const S3D_GUIDES={
     ],
     [
       "mode",
-      "Experimente RC",
-      "Escolha Carga/descarga RC. Os parâmetros incluem resistência, capacitância em farads, tensão inicial, duração e intervalos. Clique em Simular e observe a curva."
+      "Experimente RC parametrizado",
+      "Escolha Carga/descarga RC por parâmetros, ou clique em Exemplo RC montado para simular a rede com capacitores inicialmente descarregados. Ajuste duração e intervalos, clique em Simular e compare passos menores."
     ],
     [
       "mode",
