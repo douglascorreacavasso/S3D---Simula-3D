@@ -1,0 +1,113 @@
+{
+  "total": 100000,
+  "passed": 100000,
+  "failed": 0,
+  "groups": {
+    "geometry-overlap": {
+      "passed": 10000,
+      "failed": 0
+    },
+    "geometry-pins-and-viewport": {
+      "passed": 10000,
+      "failed": 0
+    },
+    "dc-series-parallel": {
+      "passed": 10000,
+      "failed": 0
+    },
+    "rc-wide-range": {
+      "passed": 10000,
+      "failed": 0
+    },
+    "session-roundtrip": {
+      "passed": 10000,
+      "failed": 0
+    },
+    "bom-csv": {
+      "passed": 10000,
+      "failed": 0
+    },
+    "input-mutations": {
+      "passed": 10000,
+      "failed": 0
+    },
+    "tutorial-navigation": {
+      "passed": 10000,
+      "failed": 0
+    },
+    "thermal-energy": {
+      "passed": 10000,
+      "failed": 0
+    },
+    "workshop-parameters": {
+      "passed": 10000,
+      "failed": 0
+    }
+  },
+  "failures": [],
+  "seed": "0x13dec026",
+  "scope": "100000 cenários determinísticos; não 100000 alterações distintas",
+  "verifiedSourceCommit": "1a995a1f278dfd07fbe6da007a969b10c60433e7",
+  "regression": [
+    {
+      "path": "PROGRAMA/testes/teste_oficina_circuitos.cjs",
+      "passed": 12,
+      "failed": 0
+    },
+    {
+      "path": "PROGRAMA/testes/teste_integracao_50000.cjs",
+      "passed": 50000,
+      "failed": 0
+    },
+    {
+      "path": "PROGRAMA/testes/teste_oficinas.cjs",
+      "passed": 10206,
+      "failed": 0
+    },
+    {
+      "path": "PROGRAMA/testes/teste_simulacao.cjs",
+      "passed": 15014,
+      "failed": 0
+    },
+    {
+      "path": "PROGRAMA/testes/teste_tutorial.cjs",
+      "passed": 8018,
+      "failed": 0
+    },
+    {
+      "path": "PROGRAMA/testes/teste_auditoria.cjs",
+      "passed": 5010,
+      "failed": 0
+    }
+  ],
+  "regressionExecution": "executadas antes da publicação, sobre os mesmos patches; alteração concorrente .gitignore/.gitattributes preservada",
+  "staticChecks": [
+    {
+      "path": "PROGRAMA/web/oficina_circuitos/index.html",
+      "scripts": 2,
+      "ids": 22
+    },
+    {
+      "path": "PROGRAMA/web/projeto/index.html",
+      "scripts": 2,
+      "ids": 26
+    }
+  ],
+  "reproducedBefore": [
+    "CSV omitia pinagem",
+    "RC cancelamento de tensão pequena",
+    "parser aceitava número",
+    "parser aceitava tipo desconhecido",
+    "NaN em movimento",
+    "registro de sessão descartava campo desconhecido"
+  ],
+  "environment": "V8 isolado; sem navegador, hardware ou malha 3D",
+  "research": [
+    "https://cheatsheetseries.owasp.org/cheatsheets/Input_Validation_Cheat_Sheet.html",
+    "https://wstg.owasp.org/latest/11-Injection/18-CSV_Injection/",
+    "https://developer.mozilla.org/en-US/docs/Web/API/Pointer_events",
+    "https://developer.mozilla.org/en-US/docs/Web/SVG/Guides/Scripting",
+    "https://nmg.gitlab.io/ngspice-manual/introduction/convergence.html",
+    "https://spicesharp.github.io/SpiceSharp/articles/tutorials/writing_behaviors/modified_nodal_analysis.html"
+  ]
+}
