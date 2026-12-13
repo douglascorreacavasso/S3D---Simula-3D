@@ -19,6 +19,7 @@ function circuitCore(){
     regulator:{name:"Regulador genérico",kind:"part",pins:["IN","GND","OUT"]},
     custom:{name:"Componente ou placa personalizada",kind:"custom",pins:[]}
   };
+  for(const def of Object.values(catalog)){Object.freeze(def.pins);Object.freeze(def);}Object.freeze(catalog);
   const clone=x=>JSON.parse(JSON.stringify(x));
   const fresh=()=>({version:1,parts:[],wires:[],sketch:""});
   const key=(id,pin)=>id+":"+pin;
@@ -31,7 +32,7 @@ function circuitCore(){
       ids.add(p.id);p.pins.forEach(x=>pins.add(key(p.id,x)));
     }
     const seen=new Set();
-    for(const w of d.wires){if(!Array.isArray(w)||w.length!==2||!pins.has(w[0])||!pins.has(w[1])||w[0]===w[1])throw Error("Ligação inválida.");const s=w.slice().sort().join("|");if(seen.has(s))throw Error("Ligação duplicada.");seen.add(s);}
+    for(const w of d.wires){if(!Array.isArray(w)||w.length!==2||!pins.has(w[0])||!pins.has(w[1])||w[0]===w[1])throw Error("Ligação inválida.");const s=JSON.stringify(w.slice().sort());if(seen.has(s))throw Error("Ligação duplicada.");seen.add(s);}
     return d;
   }
   function add(d,type,x=30,y=30,custom=null){

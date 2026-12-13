@@ -1,0 +1,97 @@
+{
+  "total": 5010,
+  "passed": 5010,
+  "failed": 0,
+  "groups": {
+    "BOM": {
+      "pass": 2,
+      "fail": 0
+    },
+    "catalog": {
+      "pass": 1,
+      "fail": 0
+    },
+    "session": {
+      "pass": 4,
+      "fail": 0
+    },
+    "meter": {
+      "pass": 1,
+      "fail": 0
+    },
+    "layout": {
+      "pass": 2,
+      "fail": 0
+    },
+    "layout-parametric": {
+      "pass": 2500,
+      "fail": 0
+    },
+    "BOM-parametric": {
+      "pass": 2500,
+      "fail": 0
+    }
+  },
+  "failures": [],
+  "seed": 12132026,
+  "regression": [
+    {
+      "path": "PROGRAMA/testes/teste_oficina_circuitos.cjs",
+      "passed": 12,
+      "failed": 0
+    },
+    {
+      "path": "PROGRAMA/testes/teste_integracao_50000.cjs",
+      "passed": 50000,
+      "failed": 0
+    },
+    {
+      "path": "PROGRAMA/testes/teste_oficinas.cjs",
+      "passed": 10206,
+      "failed": 0
+    },
+    {
+      "path": "PROGRAMA/testes/teste_simulacao.cjs",
+      "passed": 15014,
+      "failed": 0
+    },
+    {
+      "path": "PROGRAMA/testes/teste_tutorial.cjs",
+      "passed": 8018,
+      "failed": 0
+    }
+  ],
+  "staticChecks": [
+    {
+      "path": "PROGRAMA/web/oficina_circuitos/index.html",
+      "scripts": 2,
+      "ids": 21,
+      "guideTargets": 12
+    },
+    {
+      "path": "PROGRAMA/web/projeto/index.html",
+      "scripts": 2,
+      "ids": 26,
+      "guideTargets": 8
+    },
+    {
+      "path": "PROGRAMA/web/oficinas/index.html",
+      "scripts": 2,
+      "ids": 33,
+      "guideTargets": 11
+    },
+    {
+      "path": "PROGRAMA/web/simulacao/index.html",
+      "scripts": 2,
+      "ids": 22,
+      "guideTargets": 10
+    },
+    {
+      "path": "index.html",
+      "scripts": 1,
+      "ids": 3,
+      "guideTargets": 0
+    }
+  ],
+  "environment": "V8 isolado; lógica, geometria, dados e inspeção estática; sem execução visual"
+}

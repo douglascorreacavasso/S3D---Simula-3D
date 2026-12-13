@@ -14,8 +14,8 @@ function projectCore(C){
  }
  function outputs(value){
   const p=read(value),c=p.circuit,n=C.networks(c),groups=new Map();
-  for(const part of c.parts){const k=JSON.stringify([part.type,part.name,part.value]);if(!groups.has(k))groups.set(k,{type:part.type,name:part.name,value:part.value,quantity:0,refs:[]});const item=groups.get(k);item.quantity++;item.refs.push(part.id);}
-  const bom=[...groups.values()].sort((a,b)=>{const x=JSON.stringify([a.type,a.name,a.value]),y=JSON.stringify([b.type,b.name,b.value]);return x<y?-1:x>y?1:0;});
+  for(const part of c.parts){const pinSignature=part.type==="custom"?part.pins:[];const k=JSON.stringify([part.type,part.name,part.value,pinSignature]);if(!groups.has(k))groups.set(k,{type:part.type,name:part.name,value:part.value,quantity:0,refs:[],...(part.type==="custom"?{pins:part.pins.slice()}: {})});const item=groups.get(k);item.quantity++;item.refs.push(part.id);}
+  const bom=[...groups.values()].sort((a,b)=>{const x=JSON.stringify([a.type,a.name,a.value,a.pins??[]]),y=JSON.stringify([b.type,b.name,b.value,b.pins??[]]);return x<y?-1:x>y?1:0;});
   for(const row of bom)row.refs.sort();
   const nets=n.nets.map(x=>x.slice().sort()).sort((a,b)=>a[0]<b[0]?-1:a[0]>b[0]?1:0);
   return {format:"s3d.report",version:1,project:p.name,counts:{parts:c.parts.length,wires:c.wires.length,nets:nets.length,bomLines:bom.length},bom,netlist:{nets,warnings:n.warnings.slice().sort()},firmware:{status:c.sketch.trim()?"source-only":"absent",characters:c.sketch.length},fabrication:{ready:false,missing:["electrical-simulation","verified-footprints","pcb-layout","erc-drc","physical-validation"]}};

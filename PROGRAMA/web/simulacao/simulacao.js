@@ -47,6 +47,7 @@ function simulationCore(C,P){
   if(!result||result.model!=="dc-linear-mna-v1"||!Array.isArray(result.nets)||!Array.isArray(result.parts))throw Error("Resultado DC necessário.");
   const a=result.nets.find(n=>n.pins.includes(red)),b=result.nets.find(n=>n.pins.includes(black)),part=result.parts.find(p=>p.id===id);
   if(!a||!b||!part)throw Error("Terminal ou componente não disponível no resultado DC.");
+  if(![a.voltageV,b.voltageV,part.currentA,part.powerW].every(Number.isFinite))throw Error("Medição inválida.");
   const voltageV=a.voltageV-b.voltageV;
   if(![voltageV,part.currentA,part.powerW].every(Number.isFinite))throw Error("Medição inválida.");
   return {red,black,voltageV,component:id,currentA:part.currentA,powerW:part.powerW};

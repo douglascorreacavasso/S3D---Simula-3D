@@ -36,20 +36,21 @@ function mountS3DTour(steps,doc= document,win=window){
   if(r.bottom<0||r.top>vh||r.right<0||r.left>vw||y<0||y+20>vh){arrow.hidden=true;return;}
   arrow.style.left=Math.max(8,Math.min(vw-28,r.left+Math.min(r.width/2,60)-10))+"px";arrow.style.top=y+"px";arrow.textContent=r.top>=26?"▼":"▲";arrow.hidden=false;
  }
- function schedule(){if(raf)return;raf=win.requestAnimationFrame(()=>{raf=0;point()});}
+ function schedule(){if(!state.state().active||raf)return;raf=win.requestAnimationFrame(()=>{raf=0;point()});}
  function render(s,focus=true){
   unmark();if(!s.active){panel.hidden=true;trigger.setAttribute("aria-expanded","false");if(returnFocus?.isConnected)returnFocus.focus({preventScroll:true});returnFocus=null;return;}
   panel.hidden=false;trigger.setAttribute("aria-expanded","true");
   const [id,heading,body]=steps[s.index];counter.textContent="Etapa "+(s.index+1)+" de "+s.length;progress.value=s.index+1;title.textContent=heading;desc.textContent=body;back.disabled=s.first;next.textContent=s.last?"Concluir ✓":"Avançar →";
-  const el=doc.getElementById(id);if(visible(el)){target=el;target.classList.add("s3d-tour-target");el.scrollIntoView({block:"center",inline:"nearest",behavior:"instant"});}
+  const el=doc.getElementById(id);if(visible(el)){target=el;target.classList.add("s3d-tour-target");el.scrollIntoView({block:"center",inline:"nearest",behavior:"auto"});}
   point();if(focus)title.focus({preventScroll:true});schedule();
  }
  function stop(){render(state.close(),false);}
- trigger.addEventListener("click",()=>{if(state.state().active){stop();return;}returnFocus=doc.activeElement||trigger;render(state.open());});
+ trigger.addEventListener("click",()=>{if(state.state().active){stop();return;}returnFocus=trigger;render(state.open());});
  close.addEventListener("click",stop);finish.addEventListener("click",stop);
  back.addEventListener("click",()=>render(state.back()));next.addEventListener("click",()=>render(state.next()));
  doc.addEventListener("keydown",e=>{if(!state.state().active)return;if(e.key==="Escape"){e.preventDefault();e.stopImmediatePropagation();stop();}else if(panel.contains(doc.activeElement)&&!e.altKey&&!e.ctrlKey&&!e.metaKey&&(e.key==="ArrowRight"||e.key==="ArrowLeft")){e.preventDefault();render(e.key==="ArrowRight"?state.next():state.back());}},true);
  win.addEventListener("resize",schedule);doc.addEventListener("scroll",schedule,true);
+ if(typeof win.MutationObserver==="function"){const observer=new win.MutationObserver(records=>{if(state.state().active&&records.some(r=>r.target!==arrow&&!panel.contains(r.target)))schedule();});observer.observe(doc.body,{subtree:true,attributes:true,attributeFilter:["hidden"]});}
  doc.addEventListener("click",()=>{if(state.state().active)schedule();});doc.addEventListener("change",()=>{if(state.state().active)schedule();});
  return {state,stop};
 }
