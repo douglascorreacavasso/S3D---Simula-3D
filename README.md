@@ -12,6 +12,7 @@ Bancada local de invenções tecnológicas: eletrônica, microcontroladores, con
 
 - [Apresentação](index.html)
 - [Oficina de circuitos experimental (editor independente, sem firmware)](PROGRAMA/web/oficina_circuitos/index.html)
+- [Laboratório de projeto e saída experimental](PROGRAMA/web/projeto/index.html) — importação local, BOM, redes e relatório; não libera fabricação.
 - [Documentação consolidada e homologação](documentos/PROJETO.md)
 - [Desenho original](DESENHO.md)
 - [Pedidos de 02/12](PEDIDOS_DO_DOUG_02DEZ.md)

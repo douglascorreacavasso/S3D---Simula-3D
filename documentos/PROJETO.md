@@ -2,6 +2,53 @@
 
 Autor: Douglas Corrêa Cavasso. Desenvolvido com apoio de ferramentas de IA.
 
+## 2026-12-13 — integração inicial, pesquisa aprofundada e 50.000 cenários
+
+### Implementação e evidências
+- Dois defeitos reproduzidos no núcleo anterior: tipo de componente informado como array passava na validação e quebrava as ligações internas (protoboard com 100 redes individuais); array de pinos esparso também passava. Corrigidos por validação explícita de string e inspeção de todos os índices.
+- Novo contrato de arquivo `s3d.project` versão 1: nome + circuito legado versão 1, importação/exportação bidirecional sem substituir formato anterior. Versões ou campos de envelope não reconhecidos são rejeitados explicitamente. Não é ainda o modelo completo de co-simulação.
+- [Laboratório experimental](../PROGRAMA/web/projeto/index.html) com quatro abas funcionais por dados: Componentes (BOM), Conexões (netlist/alertas), Firmware (fonte armazenada) e Saída (JSON de projeto, JSON legado, CSV, redes, relatório, INO não compilado). Oficina de circuitos aceita ambos formatos e exporta para laboratório. Intercâmbio por arquivo local, não barramento em tempo real. A lista de materiais é lógica; não inclui preços, MPN verificados ou footprints. A exportação CSV escapa fórmulas iniciais.
+- [Suíte](../PROGRAMA/testes/teste_integracao_50000.cjs) e [resultado](../PROGRAMA/testes/resultados/integracao_50000.json): 50.000 cenários sintéticos realmente executados em runtime JavaScript V8 isolado, 10 grupos de 5.000, zero falhas após correções; 12 testes anteriores também aprovados. Comparação de redes com algoritmo independente de busca em grafo (BFS/DFS via pilha). A semente é registrada, cenários podem repetir; não são 50 mil melhorias distintas, agentes ou testes de sistema inteiro. HTML: scripts analisados sintaticamente e verificação de IDs por inspeção automatizada, sem navegador. Não há regressão funcional completa, teste de hardware, instaladores ou solver validado.
+
+### Pesquisa adicional e decisões
+| Fonte primária | Decisão de engenharia |
+|---|---|
+| [Wokwi: hardware](https://docs.wokwi.com/getting-started/supported-hardware), [chips](https://docs.wokwi.com/chips-api/getting-started), [analógico](https://docs.wokwi.com/chips-api/analog), [diagramas](https://docs.wokwi.com/diagram-format) | Identidades de peças, pinagem validada, adaptadores por arquitetura e modelos extensíveis. Não depender de simulador digital para eletrônica analógica. |
+| [Arduino CLI: compilação](https://arduino.github.io/arduino-cli/latest/commands/arduino-cli_compile/) | Perfil FQBN + versão do core e bibliotecas fixadas; artefato e diagnóstico separados de upload físico. |
+| [KiCad 10: esquema](https://docs.kicad.org/10.0/en/eeschema/eeschema.html), [PCB](https://docs.kicad.org/master/en/pcbnew/pcbnew.html), [licença da biblioteca](https://github.com/KiCad/kicad-footprints/blob/master/LICENSE.md) | Separar símbolo, footprint e modelo; preservar netlist; validar ERC/DRC em ferramenta externa; cumprir licenças de redistribuição. |
+| [ngspice/XSPICE](https://ngspice.sourceforge.io/xspice.html) | Solver analógico/misto com eventos digitais, critérios de convergência e tratamento de nós flutuantes. |
+| [Renode/HDL](https://renode.readthedocs.io/en/latest/advanced/co-simulating-with-an-hdl-simulator.html) | Co-simulação por periférico, adaptadores e testes de interrupções; não duplicar emulador existente. |
+| [FMI 3](https://fmi-standard.org/docs/3.0/) | Relógios, passos, eventos e retorno antecipado; algoritmo orquestrador e rollback precisam ser implementados e testados. |
+| [Gazebo Sensors](https://gazebosim.org/libs/sensors/), [SDFormat](https://sdformat.org/) | Sensor como modelo com unidade, frequência, pose, ruído e calibração; cena e física separadas. |
+| [Android: controles](https://developer.android.com/studio/run/emulator-extended-controls), [snapshots](https://developer.android.com/studio/run/emulator-snapshots) | Perfis AVD isolados, snapshots vinculados à versão, limite de instâncias e recursos; somente testes autorizados. |
+| [PyBaMM: parâmetros](https://docs.pybamm.org/en/stable/source/api/parameters/parameter_sets.html) | Energia começa por balanço simples; modelos de bateria avançados apenas com parâmetros adequados e validação. |
+
+### Desenho de navegação e desenvolvimento
+Manter as 41 mini-oficinas da matriz anterior, organizadas em seis grupos. Barra principal proposta: Projetos, Eletrônica, Mundo 3D/Mecânica, Automação, Dispositivos, Energia, Laboratório/Saída, Ajuda. Biblioteca e inspeção são painéis comuns. Abas contextuais de cada grupo, sem 41 botões permanentes; preservar as 11 abas do programa original após recuperar código. Somente revelar ferramentas efetivamente disponíveis, e distinguir o catálogo de planos. Fluxo de projeto: selecionar modelo ou começar vazio → montar/editar → validar conexões → compilar (se houver MCU) → simular → instrumentar → testar cenários → projetar fabricação → saída. O usuário pode pular oficinas não necessárias.
+
+| Etapa / interface proposta | Entrada | Produz / encaminha |
+|---|---|---|
+| Biblioteca e criação de peças | datasheet, símbolo, pinagem, footprint, modelo, licença | catálogo versionado + IDs de definição |
+| Arduino, protoboard e esquema | projeto, definições, terminais | componentes instanciados, fios, netlist compartilhada |
+| Firmware e chips | MCU, perfil, código, bibliotecas | log, binário, mapa de memória, capacidades de emulação |
+| Circuitos e instrumentos | netlist, modelos, fontes, condições iniciais | séries de tensão/corrente, eventos, diagnóstico, estado de convergência |
+| Mesa 3D e eletromecânica | corpos, unidades, colisores, interfaces elétricas/mecânicas | pose, velocidade, torque, leituras dos sensores |
+| Automação e IoT | estados, sinais, tópicos, regras | comandos, alarmes, tráfego e histórico |
+| Dispositivos Android e HIL | perfis, permissões, porta, contrato de mensagens | telemetria e eventos identificados por origem; hardware somente após confirmação |
+| Energia e áudio | potência, consumo, temperatura, sinais | curvas, balanço e estimativas com premissas |
+| PCB e carcaça | netlist, footprints, requisitos dimensionais | ERC/DRC, trilhas, STEP/STL, Gerber/Excellon se validados |
+| Laboratório/saída | cenário, versão, evidências e artefatos | relatório, BOM, arquivos de construção, manual, manifesto e estado de liberação |
+
+### Contrato futuro entre oficinas (não implementado)
+- Projeto mestre: identificador persistente, versão de esquema, revisão, entidades, relações, referências de recursos, parâmetros SI, versões de motores, cenários, evidências, artefatos. IDs de projeto/peças devem ser estáveis entre exclusão, undo e reimportação; o núcleo legado ainda reutiliza IDs removidos, portanto não usar esses IDs para vínculos persistentes entre domínios até migrar com testes.
+- Adaptadores declarativos por tipo de porta: elétrica (tensão/corrente), digital (nível/impedância), barramento (protocolo/tempo), mecânica (pose/torque/velocidade), térmica (temperatura/fluxo), mensagem (schema/origem). Recusar tipos, unidades e direções incompatíveis; nunca conectar só pelo nome. Cada evento leva tempo lógico, sequência, origem e revisão. Não usar relógio de UI como relógio físico.
+- Orquestrador: inicializar modelos → verificar capacidades → negociar passo → avançar motores → trocar sinais → detectar evento/convergência → checkpoint/rollback quando suportado → publicar medições; pause/step/reset com estado reproduzível. Para HIL, não aplicar rollback ao equipamento real. Falha de motor interrompe ou degrada explicitamente; não preencher lacunas com valores inventados.
+- Camada de arquivos: salvamento atômico, backup, migração reversível, caminho relativo e hash de artefato. Cada exportação carrega revisão, origem, versões, resultados, limitações e categoria (documentação, simulação, fabricação). Arquivo de fabricação só após requisitos aplicáveis e validação externa; não misturar saída gráfica e fabricação.
+- Integrações SCAN3D/Mesa 3D/MECANIKA/ROBOFICINA: contratos de troca de arquivo ou API local versionados; não mover dados automaticamente, não duplicar motores; recuperar núcleo comum antes de integrar. Carregamento por demanda, sandbox para modelos importados, autorização para hardware, sem energizar circuitos desconhecidos.
+
+### Prioridades e critérios
+G0 recuperar núcleo e fonte integral, CI e regressão; G1 consolidar fluxo do projeto e biblioteca, IDs estáveis, modelo de conexão, fiel protoboard e ferramentas reais; G2 solver DC/AC/transitório e firmware com referência numérica e placa real; G3 relógio de co-simulação, sensores, motores e cena; G4 PCB, geometria e fabricação com verificação independente; G5 IoT, Android e HIL; G6 especializações (energia, áudio, térmica, hidráulica, FPGA/RF) mediante necessidade. Primeiro circuito de aceitação: iluminação sem Arduino; segundo: Blink e botão; terceiro: ventilação automatizada com circuito, motor e sensor; quarto: megafone com carcaça e BOM; quinto: PCB exportada. Nenhuma etapa de planejamento constitui prova de funcionamento. Compatibilidade desktop e instalação seguem pendentes.
+
 ## 2026-12-13 — pesquisa cruzada de expansão: laboratório de invenções e mini-oficinas
 
 **Natureza:** levantamento e arquitetura propostos, não implementação ou homologação. Consulta às documentações públicas abaixo em 13/12/2026, cruzada com DESENHO.md, PEDIDOS_DO_DOUG_02DEZ.md, MATERIAL_BASE/manifest.json e a oficina experimental publicada. Sem instalações ou novos motores nesta etapa.

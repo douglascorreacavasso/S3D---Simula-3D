@@ -1,0 +1,23 @@
+{
+  "scope": "Syntax parsing and literal ID checks only; no browser execution",
+  "pages": [
+    {
+      "path": "PROGRAMA/web/projeto/index.html",
+      "inlineScriptsParsed": 1,
+      "uniqueIds": 25,
+      "explicitDollarIdsChecked": 15
+    },
+    {
+      "path": "PROGRAMA/web/oficina_circuitos/index.html",
+      "inlineScriptsParsed": 1,
+      "uniqueIds": 20,
+      "explicitDollarIdsChecked": 27
+    },
+    {
+      "path": "index.html",
+      "inlineScriptsParsed": 1,
+      "uniqueIds": 3,
+      "explicitDollarIdsChecked": 0
+    }
+  ]
+}
