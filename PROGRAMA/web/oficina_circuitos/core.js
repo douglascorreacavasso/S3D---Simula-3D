@@ -26,7 +26,7 @@ function circuitCore(){
     if(!d||d.version!==1||!Array.isArray(d.parts)||!Array.isArray(d.wires)||typeof d.sketch!=="string"||d.sketch.length>200000||d.parts.length>200||d.wires.length>500)throw Error("Formato ou tamanho inválido.");
     const ids=new Set(),pins=new Set();
     for(const p of d.parts){
-      if(!p||typeof p.id!=="string"||!/^p[1-9]\d{0,5}$/.test(p.id)||ids.has(p.id)||!Object.hasOwn(catalog,p.type)||typeof p.name!=="string"||!p.name.trim()||p.name.length>100||typeof p.value!=="string"||p.value.length>100||!Number.isFinite(p.x)||!Number.isFinite(p.y)||p.x<0||p.y<0||p.x>1100||p.y>800||!Array.isArray(p.pins)||!p.pins.length||p.pins.length>100||new Set(p.pins).size!==p.pins.length||p.pins.some(x=>typeof x!=="string"||!x.trim()||x.length>24||x.includes(":")))throw Error("Componente inválido.");
+      if(!p||typeof p.id!=="string"||!/^p[1-9]\d{0,5}$/.test(p.id)||ids.has(p.id)||typeof p.type!=="string"||!Object.hasOwn(catalog,p.type)||typeof p.name!=="string"||!p.name.trim()||p.name.length>100||typeof p.value!=="string"||p.value.length>100||!Number.isFinite(p.x)||!Number.isFinite(p.y)||p.x<0||p.y<0||p.x>1100||p.y>800||!Array.isArray(p.pins)||!p.pins.length||p.pins.length>100||new Set(p.pins).size!==p.pins.length||Array.from(p.pins).some(x=>typeof x!=="string"||!x.trim()||x.length>24||x.includes(":")))throw Error("Componente inválido.");
       if(p.type!=="custom"&&JSON.stringify(p.pins)!==JSON.stringify(catalog[p.type].pins))throw Error("Pinagem padrão alterada.");
       ids.add(p.id);p.pins.forEach(x=>pins.add(key(p.id,x)));
     }

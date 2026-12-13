@@ -1,0 +1,111 @@
+{
+  "seed": "0x53334426",
+  "cycles": 50000,
+  "stats": {
+    "redes_aleatorias_BFS": {
+      "run": 5000,
+      "pass": 5000,
+      "fail": 0
+    },
+    "protoboard_e_aliases": {
+      "run": 5000,
+      "pass": 5000,
+      "fail": 0
+    },
+    "projeto_roundtrip_e_BOM": {
+      "run": 5000,
+      "pass": 5000,
+      "fail": 0
+    },
+    "entradas_invalidas": {
+      "run": 5000,
+      "pass": 5000,
+      "fail": 0
+    },
+    "remocao_e_integridade": {
+      "run": 5000,
+      "pass": 5000,
+      "fail": 0
+    },
+    "curtos_e_alertas": {
+      "run": 5000,
+      "pass": 5000,
+      "fail": 0
+    },
+    "exportacao_CSV": {
+      "run": 5000,
+      "pass": 5000,
+      "fail": 0
+    },
+    "versao_e_isolamento": {
+      "run": 5000,
+      "pass": 5000,
+      "fail": 0
+    },
+    "fios_duplicados_e_inexistentes": {
+      "run": 5000,
+      "pass": 5000,
+      "fail": 0
+    },
+    "componente_livre_e_sem_MCU": {
+      "run": 5000,
+      "pass": 5000,
+      "fail": 0
+    }
+  },
+  "failures": [],
+  "pass": 50000,
+  "fail": 0,
+  "environment": "JavaScript V8 isolado do conector; funções das fontes publicadas",
+  "priorTests": [
+    {
+      "name": "blank without Arduino",
+      "ok": true
+    },
+    {
+      "name": "breadboard column groups and separation",
+      "ok": true
+    },
+    {
+      "name": "wire joins nets",
+      "ok": true
+    },
+    {
+      "name": "short through breadboard detected",
+      "ok": true
+    },
+    {
+      "name": "UNO aliases connected",
+      "ok": true
+    },
+    {
+      "name": "duplicate and dangling wires rejected",
+      "ok": true
+    },
+    {
+      "name": "delete removes attached wires",
+      "ok": true
+    },
+    {
+      "name": "custom board with arbitrary pins",
+      "ok": true
+    },
+    {
+      "name": "malformed custom pins rejected",
+      "ok": true
+    },
+    {
+      "name": "example and JSON roundtrip",
+      "ok": true
+    },
+    {
+      "name": "wrong standard pinout rejected",
+      "ok": true
+    },
+    {
+      "name": "source terminals short detected",
+      "ok": true
+    }
+  ],
+  "scope": "testes sintéticos de dados e conectividade; sem UI, solver, firmware ou hardware"
+}
