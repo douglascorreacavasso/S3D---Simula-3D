@@ -1,0 +1,67 @@
+{
+  "total": 50009,
+  "passed": 50009,
+  "failed": 0,
+  "groups": {
+    "reference": {
+      "pass": 1,
+      "fail": 0
+    },
+    "ASCII": {
+      "pass": 1,
+      "fail": 0
+    },
+    "binary": {
+      "pass": 1,
+      "fail": 0
+    },
+    "truncated": {
+      "pass": 1,
+      "fail": 0
+    },
+    "bad coordinates": {
+      "pass": 1,
+      "fail": 0
+    },
+    "touching vertex": {
+      "pass": 1,
+      "fail": 0
+    },
+    "multiple shells": {
+      "pass": 1,
+      "fail": 0
+    },
+    "reversed shell": {
+      "pass": 1,
+      "fail": 0
+    },
+    "nonmanifold edge": {
+      "pass": 1,
+      "fail": 0
+    },
+    "scaled translated": {
+      "pass": 10000,
+      "fail": 0
+    },
+    "hole": {
+      "pass": 10000,
+      "fail": 0
+    },
+    "duplicate": {
+      "pass": 10000,
+      "fail": 0
+    },
+    "winding": {
+      "pass": 10000,
+      "fail": 0
+    },
+    "degenerate": {
+      "pass": 10000,
+      "fail": 0
+    }
+  },
+  "failures": [],
+  "seed": "0x3213abcd",
+  "firstAttempt": "50005/50006; TextEncoder indisponível no ambiente V8 isolado; parser ASCII e fixture revisados",
+  "environment": "V8 isolado; malhas sintéticas, sem navegador ou malha real do motor original"
+}
