@@ -1,77 +1,6 @@
 <!doctype html><html lang="pt-BR"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>S3D | Oficina de circuitos experimental</title><style>
 :root{color-scheme:dark;font:15px/1.5 system-ui,sans-serif;background:#0d1725;color:#e8f2f8}*{box-sizing:border-box}body{margin:0}header{padding:16px 20px;border-bottom:1px solid #304459}h1,h2{margin:0 0 8px}h1{font-size:24px}h2{font-size:17px}p{margin:6px 0}main{display:grid;grid-template-columns:245px minmax(0,1fr) 260px;gap:12px;padding:12px}aside,section{min-width:0;background:#162336;border:1px solid #35475d;border-radius:12px;padding:12px}button,input,textarea{font:inherit;color:inherit;background:#22394d;border:1px solid #668397;border-radius:6px;padding:8px}button{cursor:pointer}button:hover{background:#31556a}button:focus-visible,input:focus-visible,textarea:focus-visible,.pin:focus-visible,.wire:focus-visible{outline:3px solid #ffd166}button:disabled{opacity:.5;cursor:default}.tools{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:12px}#parts{display:grid;gap:5px;max-height:360px;overflow:auto;margin:8px 0}input:not([type=file]),textarea{width:100%;margin:4px 0 8px}textarea{height:180px;font:13px monospace}#canvas{display:block;width:100%;min-width:680px;background-color:#101b29;background-image:radial-gradient(#426075 1px,transparent 1px);background-size:16px 16px;touch-action:none}.canvaswrap{overflow:auto;border:1px solid #456174;border-radius:8px}.wire{fill:none;stroke:#f0ba5b;stroke-width:5;cursor:pointer}.wire:hover,.wire:focus{stroke:#fff;stroke-width:7}.pin{cursor:crosshair}.parttitle{font-size:13px;font-weight:600;cursor:grab}small,.muted{color:#b5cbdc}#warnings{white-space:pre-line;color:#ffe2a8}label{display:block}#status{min-height:2em;color:#80efd5}a{color:#80efd5}@media(max-width:1050px){main{grid-template-columns:210px minmax(0,1fr)}main>aside:last-child{grid-column:1/-1}}@media(max-width:650px){main{grid-template-columns:1fr}#parts{grid-template-columns:repeat(2,1fr);max-height:220px}main>aside:last-child{grid-column:auto}}
-</style></head><body><header><h1>S3D · Oficina de circuitos</h1><p>Experimental — montagem lógica, sem emulação de firmware, cálculo elétrico ou projeto de PCB. Modelos gráficos simplificados, não dimensionais.</p></header><main><aside><h2>Componentes</h2><label for="search">Buscar</label><input id="search" placeholder="Arduino, resistor..." autocomplete="off"><div id="parts"></div><h2>Componente próprio</h2><label for="customName">Nome da placa ou peça</label><input id="customName" maxlength="100"><label for="customPins">Pinos separados por vírgula</label><input id="customPins" placeholder="VCC,GND,OUT"><button id="custom" title="Cadastrar e posicionar uma peça de pinagem livre">Adicionar próprio</button><p class="muted">Peças próprias são conectáveis, sem modelo elétrico.</p></aside><section><div class="tools"><button id="blank" title="Criar circuito sem placa">Em branco</button><button id="example" title="Carregar exemplo de LED com Arduino Uno">Exemplo Arduino</button><button id="undo" title="Desfazer alteração de montagem">Desfazer</button><button id="save" title="Exportar projeto para JSON">Salvar JSON</button><button id="netlist" title="Exportar redes de conexão">Exportar redes</button><label>Importar JSON <input id="load" type="file" accept=".json,application/json"></label></div><p>Clique em uma peça e depois na área vazia; arraste pelo corpo para mover. Clique em dois terminais para ligar. Clique em um fio para remover. Esc cancela.</p><div class="canvaswrap"><svg id="canvas" viewBox="0 0 1200 900" aria-label="Bancada de montagem"></svg></div><p id="status" role="status"></p><p id="count"></p></section><aside><h2>Propriedades</h2><p id="selection"></p><label for="value">Valor / identificação</label><input id="value" maxlength="100"><button id="delete" title="Excluir componente selecionado e seus fios">Excluir peça</button><h2>Conectividade</h2><p id="warnings" role="status"></p><h2>Sketch Arduino</h2><label for="sketch">Código-fonte (armazenado com o projeto, sem executar)</label><textarea id="sketch" maxlength="200000" spellcheck="false"></textarea><p>Idealização: Douglas Corrêa Cavasso. <a href="../../../">Projeto</a>.</p></aside></main><script>function circuitCore(){
-  const catalog={
-    uno:{name:"Arduino Uno R3",kind:"board",pins:[...Array.from({length:14},(_,i)=>"D"+i),...Array.from({length:6},(_,i)=>"A"+i),"5V","3V3","GND","GND2","VIN","RESET","AREF","IOREF","SDA","SCL"]},
-    breadboard:{name:"Protoboard 10 colunas",kind:"breadboard",pins:Array.from({length:10},(_,i)=>"ABCDE".split("").concat("FGHIJ".split("")).map(r=>r+(i+1))).flat()},
-    resistor:{name:"Resistor",kind:"part",pins:["1","2"],value:"330 Ω"},
-    led:{name:"LED",kind:"part",pins:["A","K"],value:"Vermelho"},
-    capacitor:{name:"Capacitor",kind:"part",pins:["1","2"],value:"100 nF"},
-    diode:{name:"Diodo",kind:"part",pins:["A","K"],value:"1N4148"},
-    switch:{name:"Botão",kind:"part",pins:["1","2"]},
-    transistor:{name:"Transistor NPN",kind:"part",pins:["B","C","E"]},
-    mosfet:{name:"MOSFET",kind:"part",pins:["G","D","S"]},
-    pot:{name:"Potenciômetro",kind:"part",pins:["1","W","2"],value:"10 kΩ"},
-    battery:{name:"Fonte DC",kind:"part",pins:["+","-"],value:"5 V"},
-    motor:{name:"Motor DC",kind:"part",pins:["1","2"]},
-    servo:{name:"Servo",kind:"part",pins:["VCC","GND","SIG"]},
-    sensor:{name:"Sensor genérico",kind:"part",pins:["VCC","GND","OUT"]},
-    ic:{name:"CI DIP-8 genérico",kind:"part",pins:Array.from({length:8},(_,i)=>String(i+1))},
-    buzzer:{name:"Buzzer",kind:"part",pins:["+","-"]},
-    regulator:{name:"Regulador genérico",kind:"part",pins:["IN","GND","OUT"]},
-    custom:{name:"Componente ou placa personalizada",kind:"custom",pins:[]}
-  };
-  const clone=x=>JSON.parse(JSON.stringify(x));
-  const fresh=()=>({version:1,parts:[],wires:[],sketch:""});
-  const key=(id,pin)=>id+":"+pin;
-  function validate(d){
-    if(!d||d.version!==1||!Array.isArray(d.parts)||!Array.isArray(d.wires)||typeof d.sketch!=="string"||d.sketch.length>200000||d.parts.length>200||d.wires.length>500)throw Error("Formato ou tamanho inválido.");
-    const ids=new Set(),pins=new Set();
-    for(const p of d.parts){
-      if(!p||typeof p.id!=="string"||!/^p[1-9]\d{0,5}$/.test(p.id)||ids.has(p.id)||!Object.hasOwn(catalog,p.type)||typeof p.name!=="string"||!p.name.trim()||p.name.length>100||typeof p.value!=="string"||p.value.length>100||!Number.isFinite(p.x)||!Number.isFinite(p.y)||p.x<0||p.y<0||p.x>1100||p.y>800||!Array.isArray(p.pins)||!p.pins.length||p.pins.length>100||new Set(p.pins).size!==p.pins.length||p.pins.some(x=>typeof x!=="string"||!x.trim()||x.length>24||x.includes(":")))throw Error("Componente inválido.");
-      if(p.type!=="custom"&&JSON.stringify(p.pins)!==JSON.stringify(catalog[p.type].pins))throw Error("Pinagem padrão alterada.");
-      ids.add(p.id);p.pins.forEach(x=>pins.add(key(p.id,x)));
-    }
-    const seen=new Set();
-    for(const w of d.wires){if(!Array.isArray(w)||w.length!==2||!pins.has(w[0])||!pins.has(w[1])||w[0]===w[1])throw Error("Ligação inválida.");const s=w.slice().sort().join("|");if(seen.has(s))throw Error("Ligação duplicada.");seen.add(s);}
-    return d;
-  }
-  function add(d,type,x=30,y=30,custom=null){
-    if(!Object.hasOwn(catalog,type))throw Error("Tipo inexistente.");
-    const def=catalog[type],id="p"+(Math.max(0,...d.parts.map(p=>Number(p.id.slice(1))))+1);
-    const p={id,type,name:type==="custom"?custom?.name:def.name,pins:clone(type==="custom"?custom?.pins??[]:def.pins),value:def.value??"",x,y};
-    validate({...d,parts:[...d.parts,p]});d.parts.push(p);return p;
-  }
-  function wire(d,a,b){const w=[a,b];validate({...d,wires:[...d.wires,w]});d.wires.push(w);}
-  function remove(d,id){d.parts=d.parts.filter(p=>p.id!==id);d.wires=d.wires.filter(w=>w.every(k=>!k.startsWith(id+":")));}
-  function networks(d){
-    validate(d);const parents=new Map();
-    for(const p of d.parts)for(const pin of p.pins){const k=key(p.id,pin);parents.set(k,k);}
-    function find(x){while(parents.get(x)!==x){parents.set(x,parents.get(parents.get(x)));x=parents.get(x);}return x;}
-    function join(a,b){parents.set(find(a),find(b));}
-    for(const p of d.parts){
-      const connect=pins=>{for(const pin of pins.slice(1))join(key(p.id,pins[0]),key(p.id,pin));};
-      if(p.type==="uno"){connect(["GND","GND2"]);connect(["A4","SDA"]);connect(["A5","SCL"]);}
-      if(p.type==="breadboard")for(let i=1;i<=10;i++)for(const side of ["ABCDE","FGHIJ"])connect([...side].map(r=>r+i));
-    }
-    d.wires.forEach(w=>join(...w));const groups=new Map();for(const k of parents.keys()){const r=find(k);if(!groups.has(r))groups.set(r,[]);groups.get(r).push(k);}
-    const nets=[...groups.values()],warnings=[];
-    for(const p of d.parts)if(p.type==="uno"){
-      for(const a of ["5V","3V3"])if(find(key(p.id,a))===find(key(p.id,"GND")))warnings.push(p.id+": "+a+" ligado diretamente ao GND.");
-      if(find(key(p.id,"5V"))===find(key(p.id,"3V3")))warnings.push(p.id+": 5V e 3V3 unidos.");
-    }
-    for(const p of d.parts)if(p.type==="battery"&&find(key(p.id,"+"))===find(key(p.id,"-")))warnings.push(p.id+": terminais da fonte unidos.");
-    return {nets,warnings};
-  }
-  function example(){
-    const d=fresh(),u=add(d,"uno",30,55),b=add(d,"breadboard",450,55),r=add(d,"resistor",470,430),l=add(d,"led",750,430);
-    [[u.id+":D13",r.id+":1"],[r.id+":2",l.id+":A"],[l.id+":K",u.id+":GND"]].forEach(w=>wire(d,...w));
-    d.sketch="void setup() { pinMode(13, OUTPUT); }\nvoid loop() { digitalWrite(13, HIGH); delay(500); digitalWrite(13, LOW); delay(500); }";
-    return d;
-  }
-  return {catalog,fresh,validate,add,wire,remove,networks,example,key};
-}
-(function mount(){
+</style></head><body><header><h1>S3D · Oficina de circuitos</h1><p>Experimental — montagem lógica, sem emulação de firmware, cálculo elétrico ou projeto de PCB. Modelos gráficos simplificados, não dimensionais.</p></header><main><aside><h2>Componentes</h2><label for="search">Buscar</label><input id="search" placeholder="Arduino, resistor..." autocomplete="off"><div id="parts"></div><h2>Componente próprio</h2><label for="customName">Nome da placa ou peça</label><input id="customName" maxlength="100"><label for="customPins">Pinos separados por vírgula</label><input id="customPins" placeholder="VCC,GND,OUT"><button id="custom" title="Cadastrar e posicionar uma peça de pinagem livre">Adicionar próprio</button><p class="muted">Peças próprias são conectáveis, sem modelo elétrico.</p></aside><section><div class="tools"><button id="blank" title="Criar circuito sem placa">Em branco</button><button id="example" title="Carregar exemplo de LED com Arduino Uno">Exemplo Arduino</button><button id="undo" title="Desfazer alteração de montagem">Desfazer</button><button id="save" title="Exportar projeto para JSON">Salvar JSON</button><button id="netlist" title="Exportar redes de conexão">Exportar redes</button><label>Importar JSON <input id="load" type="file" accept=".json,application/json"></label></div><p>Clique em uma peça e depois na área vazia; arraste pelo corpo para mover. Clique em dois terminais para ligar. Clique em um fio para remover. Esc cancela.</p><div class="canvaswrap"><svg id="canvas" viewBox="0 0 1200 900" aria-label="Bancada de montagem"></svg></div><p id="status" role="status"></p><p id="count"></p></section><aside><h2>Propriedades</h2><p id="selection"></p><label for="value">Valor / identificação</label><input id="value" maxlength="100"><button id="delete" title="Excluir componente selecionado e seus fios">Excluir peça</button><h2>Conectividade</h2><p id="warnings" role="status"></p><h2>Sketch Arduino</h2><label for="sketch">Código-fonte (armazenado com o projeto, sem executar)</label><textarea id="sketch" maxlength="200000" spellcheck="false"></textarea><p>Idealização: Douglas Corrêa Cavasso. <a href="../../../">Projeto</a>.</p></aside></main><script src="core.js"></script><script>(function mount(){
  const C=circuitCore(),$=id=>document.getElementById(id),svg=$("canvas"),NS="http://www.w3.org/2000/svg";
  let d=C.fresh(),selected=null,start=null,placing=null,history=[],drag=null;
  const S=(tag,attrs,parent=svg,txt)=>{const e=document.createElementNS(NS,tag);for(const [k,v] of Object.entries(attrs))e.setAttribute(k,v);if(txt!==undefined)e.textContent=txt;parent.append(e);return e};
@@ -85,7 +14,7 @@
   return p.pins.map((k,i)=>{const side=i%2;return [k,p.x+(side?w-12:12),p.y+39+Math.floor(i/2)*26]});
  }
  function refresh(){
-  svg.replaceChildren();const points=new Map();for(const p of d.parts)for(const [k,x,y] of pinPositions(p))points.set(C.key(p.id,k),[x,y]);
+  svg.setAttribute("viewBox","0 0 1200 "+Math.max(900,...d.parts.map(p=>p.y+bounds(p)[1]+20)));svg.replaceChildren();const points=new Map();for(const p of d.parts)for(const [k,x,y] of pinPositions(p))points.set(C.key(p.id,k),[x,y]);
   for(const [i,w] of d.wires.entries()){const a=points.get(w[0]),b=points.get(w[1]);if(!a||!b)continue;const l=S("path",{d:`M ${a[0]} ${a[1]} H ${(a[0]+b[0])/2} V ${b[1]} H ${b[0]}`,class:"wire",tabindex:0,role:"button","aria-label":"Remover fio "+(i+1)});S("title",{},l,"Clique ou Enter para remover fio");const del=e=>{e.stopPropagation();remember();d.wires.splice(i,1);refresh()};l.addEventListener("click",del);l.addEventListener("keydown",e=>{if(e.key==="Enter")del(e)});}
   for(const p of d.parts){
    const [w,h]=bounds(p),g=S("g",{});const rect=S("rect",{x:p.x,y:p.y,width:w,height:h,rx:9,fill:p.type==="uno"?"#156b84":p.type==="breadboard"?"#e6e8de":"#35465d",stroke:selected===p.id?"#ffd166":"#7892a9","stroke-width":2},g);
@@ -106,7 +35,7 @@
  }
  function newPart(type){if(type==="custom"){const name=$("customName").value.trim(),pins=$("customPins").value.split(",").map(x=>x.trim()).filter(Boolean);placing={type,custom:{name,pins}};}else placing={type};start=null;say("Clique em área vazia para posicionar; Esc cancela.");}
  svg.addEventListener("click",e=>{if(!placing)return;const q=pos(e);try{const before=JSON.stringify(d);const p=C.add(d,placing.type,Math.max(0,Math.min(800,Math.round(q.x))),Math.max(0,Math.min(560,Math.round(q.y))),placing.custom);history.push(before);if(history.length>80)history.shift();selected=p.id;placing=null;say("Componente inserido. Clique nos terminais para ligar.");refresh();}catch(err){say(err.message);placing=null;}});
- svg.addEventListener("pointermove",e=>{if(!drag)return;const q=pos(e),p=d.parts.find(p=>p.id===drag.id);if(!p)return;const [w,h]=bounds(p),x=Math.max(0,Math.min(Math.max(0,1200-w),Math.round(q.x-drag.dx))),y=Math.max(0,Math.min(Math.max(0,900-h),Math.round(q.y-drag.dy)));if(x!==p.x||y!==p.y){drag.moved=true;p.x=x;p.y=y;refresh();}});
+ svg.addEventListener("pointermove",e=>{if(!drag)return;const q=pos(e),p=d.parts.find(p=>p.id===drag.id);if(!p)return;const [w,h]=bounds(p),x=Math.max(0,Math.min(Math.max(0,1200-w),Math.round(q.x-drag.dx))),y=Math.max(0,Math.min(800,Math.max(0,900-h),Math.round(q.y-drag.dy)));if(x!==p.x||y!==p.y){drag.moved=true;p.x=x;p.y=y;refresh();}});
  function endDrag(){if(!drag)return;if(drag.moved){history.push(drag.before);if(history.length>80)history.shift()}drag=null;}
  svg.addEventListener("pointerup",endDrag);svg.addEventListener("pointercancel",endDrag);
  document.addEventListener("keydown",e=>{if(e.key==="Escape"){placing=null;start=null;say("Seleção de ligação cancelada.");refresh();}});
