@@ -1,0 +1,123 @@
+{
+  "total": 6011,
+  "passed": 6011,
+  "failed": 0,
+  "groups": {
+    "tunneling straight": {
+      "pass": 1,
+      "fail": 0
+    },
+    "endpoint contact": {
+      "pass": 1,
+      "fail": 0
+    },
+    "initial contact": {
+      "pass": 1,
+      "fail": 0
+    },
+    "stationary clear": {
+      "pass": 1,
+      "fail": 0
+    },
+    "spin clear": {
+      "pass": 1,
+      "fail": 0
+    },
+    "empty": {
+      "pass": 1,
+      "fail": 0
+    },
+    "budget inconclusive": {
+      "pass": 1,
+      "fail": 0
+    },
+    "bad budget": {
+      "pass": 1,
+      "fail": 0
+    },
+    "missing environment": {
+      "pass": 1,
+      "fail": 0
+    },
+    "bad option": {
+      "pass": 1,
+      "fail": 0
+    },
+    "solver integration": {
+      "pass": 1,
+      "fail": 0
+    },
+    "straight hit never clear": {
+      "pass": 2000,
+      "fail": 0
+    },
+    "separated straight never hit": {
+      "pass": 2000,
+      "fail": 0
+    },
+    "curved midpoint contact": {
+      "pass": 2000,
+      "fail": 0
+    }
+  },
+  "failures": [],
+  "seed": "0x13dec037",
+  "regression": [
+    {
+      "name": "teste_robo_diferencial",
+      "passed": 4007,
+      "failed": 0
+    },
+    {
+      "name": "teste_rodas",
+      "passed": 4010,
+      "failed": 0
+    },
+    {
+      "name": "teste_sensores_robo",
+      "passed": 6010,
+      "failed": 0
+    },
+    {
+      "name": "teste_frenagem",
+      "passed": 2407,
+      "failed": 0
+    },
+    {
+      "name": "teste_motor_dc",
+      "passed": 9005,
+      "failed": 0
+    }
+  ],
+  "evidence": {
+    "sampledContacts": 0,
+    "sweep": {
+      "clear": 1,
+      "contact": 1,
+      "uncertain": 0,
+      "evaluations": 6,
+      "firstContactInterval": 1,
+      "firstWitnessS": 0.25,
+      "firstUncertainInterval": null,
+      "method": "adaptive-arc-distance-bound",
+      "midpointBudget": 63,
+      "statusCodes": {
+        "0": "clear-within-model",
+        "1": "contact-witness",
+        "2": "unresolved"
+      },
+      "changesMotion": false,
+      "physicalCollision": false
+    },
+    "obstacles": [
+      {
+        "minX": -0.1,
+        "maxX": 0.1,
+        "minZ": 0.08758267716535433,
+        "maxZ": 0.08958267716535433
+      }
+    ],
+    "dtS": 0.5
+  },
+  "environment": "V8 isolado; geometria ideal, HTML estático; sem navegador, hardware ou física 3D"
+}
