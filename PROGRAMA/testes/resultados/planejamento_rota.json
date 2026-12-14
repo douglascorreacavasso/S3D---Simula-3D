@@ -1,0 +1,111 @@
+{
+  "total": 3009,
+  "passed": 3009,
+  "failed": 0,
+  "groups": {
+    "direct route": {
+      "pass": 1,
+      "fail": 0
+    },
+    "detour": {
+      "pass": 1,
+      "fail": 0
+    },
+    "origin forbidden": {
+      "pass": 1,
+      "fail": 0
+    },
+    "goal forbidden": {
+      "pass": 1,
+      "fail": 0
+    },
+    "negative margin": {
+      "pass": 1,
+      "fail": 0
+    },
+    "too many obstacles": {
+      "pass": 1,
+      "fail": 0
+    },
+    "multi goal": {
+      "pass": 1,
+      "fail": 0
+    },
+    "requires environment": {
+      "pass": 1,
+      "fail": 0
+    },
+    "solver integration": {
+      "pass": 1,
+      "fail": 0
+    },
+    "rectangle detour and clearance": {
+      "pass": 1000,
+      "fail": 0
+    },
+    "symmetry length": {
+      "pass": 1000,
+      "fail": 0
+    },
+    "unobstructed route optimal": {
+      "pass": 1000,
+      "fail": 0
+    }
+  },
+  "failures": [],
+  "seed": "0x13dec039",
+  "regression": [
+    {
+      "name": "teste_navegacao",
+      "passed": 6010,
+      "failed": 0
+    },
+    {
+      "name": "teste_varredura",
+      "passed": 6011,
+      "failed": 0
+    },
+    {
+      "name": "teste_frenagem",
+      "passed": 2407,
+      "failed": 0
+    },
+    {
+      "name": "teste_rodas",
+      "passed": 4010,
+      "failed": 0
+    },
+    {
+      "name": "teste_robo_diferencial",
+      "passed": 4007,
+      "failed": 0
+    }
+  ],
+  "evidence": {
+    "completed": true,
+    "plannedPoints": [
+      {
+        "xM": -0.41600000000000004,
+        "zM": 0.003999999999999949
+      },
+      {
+        "xM": -0.41600000000000004,
+        "zM": 0.796
+      },
+      {
+        "xM": 0,
+        "zM": 0.95
+      }
+    ],
+    "plannedLengthM": 1.6516091310213312,
+    "goalsReached": 1,
+    "actualDistanceM": 1.6579478871345497,
+    "finalErrorM": 0.00648181162115149,
+    "sampledContacts": 0,
+    "sweepContacts": 0,
+    "uncertain": 0,
+    "minClearanceM": 0.18478709105879823,
+    "brakeTriggered": false
+  },
+  "environment": "V8 isolado; geometria ideal, HTML estático; sem navegador, hardware ou física 3D"
+}
