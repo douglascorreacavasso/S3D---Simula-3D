@@ -2,6 +2,11 @@
 
 Autor: Douglas Corrêa Cavasso. Desenvolvido com apoio de ferramentas de IA.
 
+## 2026-12-13 — encoder virtual e controle PID de velocidade
+- Controle opcional em malha fechada: contagem incremental quantizada do eixo motor, velocidade por diferença de contagens, amostra anterior como realimentação, PID discreto com derivada na medida, integração condicional anti-windup e saída limitada a ±1. Fonte ideal de tensão média bidirecional, alternativa mutuamente exclusiva ao PWM manual. Alvo positivo ou negativo, resolução de encoder e ganhos configuráveis. Séries de contagem, posição, velocidade, erro, comando, tensão e integral, exportação JSON/CSV, combinação com transmissão. Estado inicial zero.
+- Não garante estabilidade para qualquer ganho, carga, alvo ou passo; resolução de encoder e discretização afetam resposta. Não modela quadratura elétrica, ruído, driver, firmware, corrente de bateria ou ponte H física. Encoder no eixo motor, não na saída da transmissão. Modelo anterior preservado quando PID desativado.
+- 4009 novos testes aprovados; 52046 regressões selecionadas aprovadas. Comparação de recorrência independente do controlador e planta, quantização, saturação e seguimento no exemplo. HTML analisado estaticamente, sem navegador, SPICE ou hardware. Relatório PROGRAMA/testes/resultados/pid.json.
+
 ## 2026-12-13 — PWM ideal e inversão programada
 - Controle opcional de uma fonte existente no transiente, ciclo ativo 0–100%, 4–1000 intervalos por período, polaridade inicial e inversão após intervalo escolhido. Frequência derivada do passo; tensão média do intervalo preserva duração do pulso inclusive bordas fracionárias. Série registra tensão comandada e fração ativa, com gráficos/CSV, parâmetros no relatório JSON e combinação com transmissão. Sem PWM configurado mantém comportamento anterior.
 - Fonte ideal de quatro quadrantes, desligado = 0 V (não roda livre em circuito aberto). Não é ponte H, não calcula corrente real da bateria, perdas de comutação, EMI ou comportamento de MOSFET. Comparar passos menores; frequência e ondulação dependem da resolução. Sem firmware ou hardware.

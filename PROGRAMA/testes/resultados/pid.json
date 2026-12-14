@@ -1,0 +1,86 @@
+{
+  "total": 4009,
+  "passed": 4009,
+  "failed": 0,
+  "groups": {
+    "invalid encoder": {
+      "pass": 1,
+      "fail": 0
+    },
+    "invalid gain": {
+      "pass": 1,
+      "fail": 0
+    },
+    "invalid motor": {
+      "pass": 1,
+      "fail": 0
+    },
+    "exclusive PWM": {
+      "pass": 1,
+      "fail": 0
+    },
+    "zero target": {
+      "pass": 1,
+      "fail": 0
+    },
+    "saturation anti-windup": {
+      "pass": 1,
+      "fail": 0
+    },
+    "tracking default": {
+      "pass": 1,
+      "fail": 0
+    },
+    "negative tracking": {
+      "pass": 1,
+      "fail": 0
+    },
+    "gear combination": {
+      "pass": 1,
+      "fail": 0
+    },
+    "encoder quantization": {
+      "pass": 2000,
+      "fail": 0
+    },
+    "controller and plant recurrence": {
+      "pass": 2000,
+      "fail": 0
+    }
+  },
+  "failures": [],
+  "seed": "0x13dec032",
+  "regression": [
+    {
+      "name": "teste_simulacao",
+      "passed": 15014,
+      "failed": 0
+    },
+    {
+      "name": "teste_transiente_rc",
+      "passed": 12009,
+      "failed": 0
+    },
+    {
+      "name": "teste_rlc",
+      "passed": 8004,
+      "failed": 0
+    },
+    {
+      "name": "teste_motor_dc",
+      "passed": 9005,
+      "failed": 0
+    },
+    {
+      "name": "teste_transmissao",
+      "passed": 4006,
+      "failed": 0
+    },
+    {
+      "name": "teste_pwm",
+      "passed": 4008,
+      "failed": 0
+    }
+  ],
+  "environment": "V8 isolado; modelos idealizados e HTML estático; sem navegador, hardware ou SPICE"
+}
