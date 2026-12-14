@@ -2,6 +2,11 @@
 
 Autor: Douglas Corrêa Cavasso. Desenvolvido com apoio de ferramentas de IA.
 
+## 2026-12-14 — robô diferencial e exportação de trajetória
+- Exemplo de dois motores DC e duas fontes com referência comum. Cinemática diferencial por incremento angular dos eixos calculados, raio, bitola e fatores assinados roda/motor. Integração por arco com limite estável para linha reta; X direita, Y cima, Z frente, yaw positivo em Y. Trajetória X/Z, distância percorrida pelo centro e orientação, vista superior SVG sincronizada com cursor dos eixos. Exporta JSON próprio s3d.robot-trajectory v1 em mm, com origem t=0 e ângulo Y em radianos; não é formato homologado/importador do motor 3D.
+- Sem força de contato, escorregamento, colisão, massa translacional ou carga das rodas refletida no circuito; fatores independentes da transmissão opcional (relativos ao eixo motor). Controle manual/PID anterior continua limitado a uma fonte por execução. Configuração didática, sem fabricação.
+- 4007 testes novos aprovados, 21028 regressões selecionadas aprovadas. Testes analíticos de arco, subdivisão, rotação, exportação e validação. HTML inspecionado estaticamente, sem navegador real/hardware ou integração física 3D. Evidência PROGRAMA/testes/resultados/robo_diferencial.json.
+
 ## 2026-12-13 — encoder virtual e controle PID de velocidade
 - Controle opcional em malha fechada: contagem incremental quantizada do eixo motor, velocidade por diferença de contagens, amostra anterior como realimentação, PID discreto com derivada na medida, integração condicional anti-windup e saída limitada a ±1. Fonte ideal de tensão média bidirecional, alternativa mutuamente exclusiva ao PWM manual. Alvo positivo ou negativo, resolução de encoder e ganhos configuráveis. Séries de contagem, posição, velocidade, erro, comando, tensão e integral, exportação JSON/CSV, combinação com transmissão. Estado inicial zero.
 - Não garante estabilidade para qualquer ganho, carga, alvo ou passo; resolução de encoder e discretização afetam resposta. Não modela quadratura elétrica, ruído, driver, firmware, corrente de bateria ou ponte H física. Encoder no eixo motor, não na saída da transmissão. Modelo anterior preservado quando PID desativado.

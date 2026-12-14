@@ -138,8 +138,33 @@ function simulationCore(C,P){
   if(![error,derivative,integral,command].every(Number.isFinite))throw Error("Estado PID não finito.");
   return {error,integral,measured,command};
  }
+ function robotParameters(r){
+  const keys=["leftId","rightId","radiusM","trackM","leftFactor","rightFactor"];
+  if(!r||typeof r!=="object"||Array.isArray(r)||Object.keys(r).length!==keys.length||keys.some(k=>!Object.hasOwn(r,k))||![r.leftId,r.rightId].every(x=>typeof x==="string"&&/^p[1-9][0-9]{0,5}$/.test(x))||r.leftId===r.rightId)throw Error("Selecione dois motores distintos.");
+  const leftFactor=bounded(r.leftFactor,"fator esquerdo",-100,100),rightFactor=bounded(r.rightFactor,"fator direito",-100,100);
+  if(Math.abs(leftFactor)<.0001||Math.abs(rightFactor)<.0001)throw Error("Fator de roda não pode ser zero.");
+  return {leftId:r.leftId,rightId:r.rightId,radiusM:bounded(r.radiusM,"raio de roda",.001,10),trackM:bounded(r.trackM,"bitola",.001,100),leftFactor,rightFactor};
+ }
+ function robotStep(p,pose,leftAngle,rightAngle){
+  const dl=p.radiusM*p.leftFactor*(leftAngle-pose.leftAngle),dr=p.radiusM*p.rightFactor*(rightAngle-pose.rightAngle),turn=(dl-dr)/p.trackM,ds=(dl+dr)/2,half=turn/2;
+  const arc=Math.abs(half)<1e-6?1-half*half/6:Math.sin(half)/half,heading=pose.yawRad+half;
+  const result={xM:pose.xM+ds*arc*Math.sin(heading),zM:pose.zM+ds*arc*Math.cos(heading),yawRad:pose.yawRad+turn,leftAngle,rightAngle,distanceM:pose.distanceM+Math.abs(ds)};
+  if(Object.values(result).some(x=>!Number.isFinite(x)))throw Error("Trajetória não finita.");
+  return result;
+ }
+ function robotExample(){
+  const d=C.fresh(),v1=C.add(d,"battery",30,55),l=C.add(d,"motor",350,55),v2=C.add(d,"battery",30,300),r=C.add(d,"motor",350,300);
+  v2.value="3 V";C.wire(d,v1.id+":+",l.id+":1");C.wire(d,l.id+":2",v1.id+":-");C.wire(d,v2.id+":+",r.id+":1");C.wire(d,r.id+":2",v2.id+":-");C.wire(d,v1.id+":-",v2.id+":-");
+  return P.create(d,"Robô diferencial — duas fontes e dois motores");
+ }
+ function robotTrajectory(result){
+  if(!result?.robot||!Array.isArray(result.samples)||result.samples.length<1||result.samples.length>1000)throw Error("Simule um robô diferencial primeiro.");
+  const frames=[{t:0,positionMm:[0,0,0],yawRad:0}];let prev=0;
+  for(const row of result.samples){const {t,robot_xM:x,robot_zM:z,robot_yawRad:yaw}=row;if(![t,x,z,yaw,x*1000,z*1000].every(Number.isFinite)||t<=prev)throw Error("Amostra de trajetória inválida.");frames.push({t,positionMm:[1000*x,0,1000*z],yawRad:yaw});prev=t;}
+  return {format:"s3d.robot-trajectory",version:1,units:"mm",up:"Y",forward:"Z",rotationAxis:"Y",frames,limitations:"Trajetória cinemática sem contato, escorregamento ou colisões. Formato de intercâmbio S3D experimental; não é importador do núcleo 3D.",fabricationReady:false};
+ }
  function transient(project,options){
-  if(!options||typeof options!=="object"||Array.isArray(options)||Object.keys(options).some(k=>!["duration","steps","gear","pwm","pid"].includes(k)))throw Error("Opções de transiente inválidas.");
+  if(!options||typeof options!=="object"||Array.isArray(options)||Object.keys(options).some(k=>!["duration","steps","gear","pwm","pid","robot"].includes(k)))throw Error("Opções de transiente inválidas.");
   const duration=bounded(options.duration,"duração (s)",1e-6,1e6),steps=bounded(options.steps,"intervalos",2,1000);if(!Number.isInteger(steps))throw Error("Intervalos inteiros.");
   const dt=duration/steps,p=P.read(project),d=p.circuit,net=C.networks(d),lookup=new Map();
   net.nets.forEach((pins,i)=>pins.forEach(pin=>lookup.set(pin,i)));
@@ -147,6 +172,9 @@ function simulationCore(C,P){
   if(bad.length)throw Error("Transiente RLC não suporta: "+bad.map(x=>x.id+" "+x.name).join(", "));
   const branches=d.parts.filter(x=>x.type!=="breadboard").map(x=>({id:x.id,type:x.type,a:lookup.get(C.key(x.id,x.type==="battery"?"+":"1")),b:lookup.get(C.key(x.id,x.type==="battery"?"-":"2")),value:x.type==="capacitor"?capacitance(x.value):x.type==="inductor"?inductance(x.value):x.type==="motor"?motorParameters(x.value):branchModel(x).value}));
   const caps=branches.filter(x=>x.type==="capacitor"),coils=branches.filter(x=>x.type==="inductor"),motors=branches.filter(x=>x.type==="motor"),sources=branches.filter(x=>x.type==="battery");
+  const robot=options.robot===undefined?null:robotParameters(options.robot);
+  if(robot&&![robot.leftId,robot.rightId].every(id=>motors.some(x=>x.id===id)))throw Error("Motores do robô não encontrados.");
+  let pose={xM:0,zM:0,yawRad:0,leftAngle:0,rightAngle:0,distanceM:0};
   const pwm=options.pwm===undefined?null:pwmParameters(options.pwm,steps),pid=options.pid===undefined?null:pidParameters(options.pid);
   if(pwm&&pid)throw Error("Escolha PWM manual ou PID, não ambos.");
   const pidSource=pid?sources.find(x=>x.id===pid.sourceId):null;
@@ -197,9 +225,10 @@ function simulationCore(C,P){
     const a=balance.get(x.a),b=balance.get(x.b);a.sum+=currentA;b.sum-=currentA;a.scale+=Math.abs(currentA);b.scale+=Math.abs(currentA);
     return {id:x.id,type:x.type,voltageV,currentA,powerW:voltageV*currentA};});
    for(const x of balance.values()){maxKclResidualA=Math.max(maxKclResidualA,Math.abs(x.sum));if(Math.abs(x.sum)>1e-8*Math.max(1,x.scale))throw Error("Resíduo KCL excessivo no transiente.");}
+   if(robot){pose=robotStep(robot,pose,mechanical.get(robot.leftId).theta,mechanical.get(robot.rightId).theta);Object.assign(row,{robot_xM:pose.xM,robot_zM:pose.zM,robot_yawRad:pose.yawRad,robot_distanceM:pose.distanceM});}
    samples.push(row);if(k===steps)lastNets=active.map(i=>({pins:net.nets[i],voltageV:voltage(i)}));
   }
-  return {model:gear?"electromechanical-geared-be-v1":motors.length?"electromechanical-network-be-v1":coils.length?"rlc-network-backward-euler-v1":"rc-network-backward-euler-v1",project:p.name,dtS:dt,steps,capacitors:caps.map(x=>({id:x.id,capacitanceF:x.value,initialVoltageV:0})),inductors:coils.map(x=>({id:x.id,inductanceH:x.value,initialCurrentA:0})),...(motors.length?{motors:motors.map(x=>({id:x.id,parameters:x.value,initialCurrentA:0,initialSpeedRadS:0,initialAngleRad:0})),maxMotorEnergyResidualJ}:{}),...(gear?{gear:{...gear,baseMotorParameters:baseMotor,ideal:true}}:{}),...(pid?{pid:{...pid,method:"sampled-speed-pid",actuator:"ideal-bidirectional-average-voltage",feedback:"quantized-motor-shaft",samplePeriodS:dt}}:{}),...(pwm?{pwm:{...pwm,frequencyHz:1/(dt*pwm.periodSteps),sourceVoltageV:controlled.value,method:"interval-average",offState:"ideal-zero-voltage"}}:{}),samples,reference:net.nets[ref],lastParts,lastNets,maxKclResidualA,limitations:"Euler implícito de primeira ordem; capacitores e indutores ideais, estados iniciais nulos, fontes em degrau ou PWM opcional com tensão média por intervalo, botões fixos. PWM usa fonte ideal bidirecional e zero volt no intervalo desligado (não circuito aberto); não representa ponte H real, chaveamento de transistor, corrente de bateria ou perdas de comutação. PID opcional usa encoder quantizado do eixo motor, velocidade por diferença de contagens, realimentação do intervalo anterior, derivada na medida e integração condicional anti-windup. Comando saturado em ±1, tensão média ideal, sem chaveamento físico. Primeira amostra em dt; impulsos não resolvidos. O método introduz amortecimento numérico: reduza dt e compare convergência. Motor DC linear com força contraeletromotriz e carga viscosa, com transmissão opcional ideal de um par externo (sem perdas, folga ou contato de dentes); sem saturação, aquecimento ou atrito seco. A inércia e carga de saída são refletidas no eixo; energia e carga do motor incluem a parcela refletida. Sem ESR, semicondutores no transiente, firmware ou segurança física.",fabricationReady:false};
+  return {model:gear?"electromechanical-geared-be-v1":motors.length?"electromechanical-network-be-v1":coils.length?"rlc-network-backward-euler-v1":"rc-network-backward-euler-v1",project:p.name,dtS:dt,steps,capacitors:caps.map(x=>({id:x.id,capacitanceF:x.value,initialVoltageV:0})),inductors:coils.map(x=>({id:x.id,inductanceH:x.value,initialCurrentA:0})),...(motors.length?{motors:motors.map(x=>({id:x.id,parameters:x.value,initialCurrentA:0,initialSpeedRadS:0,initialAngleRad:0})),maxMotorEnergyResidualJ}:{}),...(gear?{gear:{...gear,baseMotorParameters:baseMotor,ideal:true}}:{}),...(robot?{robot:{...robot,method:"differential-arc-odometry",loadCoupled:false,coordinates:"X right, Y up, Z forward",shaftFactors:"signed wheel radians per motor radian"}}:{}),...(pid?{pid:{...pid,method:"sampled-speed-pid",actuator:"ideal-bidirectional-average-voltage",feedback:"quantized-motor-shaft",samplePeriodS:dt}}:{}),...(pwm?{pwm:{...pwm,frequencyHz:1/(dt*pwm.periodSteps),sourceVoltageV:controlled.value,method:"interval-average",offState:"ideal-zero-voltage"}}:{}),samples,reference:net.nets[ref],lastParts,lastNets,maxKclResidualA,limitations:"Euler implícito de primeira ordem; capacitores e indutores ideais, estados iniciais nulos, fontes em degrau ou PWM opcional com tensão média por intervalo, botões fixos. PWM usa fonte ideal bidirecional e zero volt no intervalo desligado (não circuito aberto); não representa ponte H real, chaveamento de transistor, corrente de bateria ou perdas de comutação. PID opcional usa encoder quantizado do eixo motor, velocidade por diferença de contagens, realimentação do intervalo anterior, derivada na medida e integração condicional anti-windup. Comando saturado em ±1, tensão média ideal, sem chaveamento físico. Primeira amostra em dt; impulsos não resolvidos. O método introduz amortecimento numérico: reduza dt e compare convergência. Motor DC linear com força contraeletromotriz e carga viscosa, com transmissão opcional ideal de um par externo (sem perdas, folga ou contato de dentes); sem saturação, aquecimento ou atrito seco. A inércia e carga de saída são refletidas no eixo; energia e carga do motor incluem a parcela refletida. Robô diferencial opcional: odometria cinemática ideal sem escorregamento, colisão ou carga do solo refletida no motor; fatores de roda são relativos ao eixo motor, não à saída de engrenagem. Sem ESR, semicondutores no transiente, firmware ou segurança física.",fabricationReady:false};
  }
  function rc(o){const v=bounded(o.v,"fonte",0,1000),r=bounded(o.r,"resistência",.001,1e9),c=bounded(o.c,"capacitância F",1e-12,1),initial=bounded(o.initial,"tensão inicial",-1000,1000),duration=bounded(o.duration,"duração",.000001,1e6),steps=bounded(o.steps,"amostras",2,1000);if(!Number.isInteger(steps))throw Error("Amostras inteiras.");const tau=r*c;return {model:"rc-analytic-v1",tauS:tau,samples:Array.from({length:steps+1},(_,i)=>{const t=duration*i/steps,decay=Math.exp(-t/tau),voltageV=initial*decay+v*(-Math.expm1(-t/tau));return {t,voltageV,currentA:(v-initial)*decay/r};}),limitations:"RC ideal de primeira ordem, parâmetros independentes da montagem.",fabricationReady:false};}
  function thermal(o){const ambient=bounded(o.ambient,"ambiente",-50,100),initial=bounded(o.initial,"inicial",-50,150),target=bounded(o.target,"alvo",-50,150),band=bounded(o.band,"meia banda",.01,50),watts=bounded(o.watts,"potência",0,1000),r=bounded(o.r,"resistência térmica",.001,100),capacity=bounded(o.capacity,"capacidade térmica",.01,1e6),dt=bounded(o.dt,"passo",.001,60),steps=bounded(o.steps,"passos",1,10000);if(!Number.isInteger(steps))throw Error("Passos inteiros.");let temp=initial,on=0,energyJ=0;const samples=[{t:0,tempC:temp,heater:0,energyJ}];for(let i=1;i<=steps;i++){on=temp<=target-band?1:temp>=target+band?0:on;const eq=ambient+on*watts*r;temp+=(eq-temp)*(-Math.expm1(-dt/(r*capacity)));energyJ+=on*watts*dt;samples.push({t:i*dt,tempC:temp,heater:on,energyJ});}return {model:"thermal-hysteresis-v1",samples,energyJ,limitations:"Modelo térmico concentrado e controle discreto; não é firmware nem CFD. Estado heater representa o intervalo anterior.",fabricationReady:false};}
@@ -212,6 +241,6 @@ function simulationCore(C,P){
   if(![voltageV,part.currentA,part.powerW].every(Number.isFinite))throw Error("Medição inválida.");
   return {red,black,voltageV,component:id,currentA:part.currentA,powerW:part.powerW};
  }
- return {dc,dividerExample,ledExample,rc,thermal,value,measure,capacitance,inductance,transient,transientExample,rlcExample,motorParameters,motorExample,gearParameters,pwmParameters,pwmAt,pidParameters,pidStep,encoderCount};
+ return {dc,dividerExample,ledExample,rc,thermal,value,measure,capacitance,inductance,transient,transientExample,rlcExample,motorParameters,motorExample,gearParameters,pwmParameters,pwmAt,pidParameters,pidStep,encoderCount,robotParameters,robotStep,robotExample,robotTrajectory};
 }
 if(typeof module!=='undefined')module.exports=simulationCore;

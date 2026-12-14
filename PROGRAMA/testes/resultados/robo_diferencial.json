@@ -1,0 +1,68 @@
+{
+  "total": 4007,
+  "passed": 4007,
+  "failed": 0,
+  "groups": {
+    "straight": {
+      "pass": 1,
+      "fail": 0
+    },
+    "spin": {
+      "pass": 1,
+      "fail": 0
+    },
+    "same motor": {
+      "pass": 1,
+      "fail": 0
+    },
+    "missing motor": {
+      "pass": 1,
+      "fail": 0
+    },
+    "zero radius": {
+      "pass": 1,
+      "fail": 0
+    },
+    "trajectory export": {
+      "pass": 1,
+      "fail": 0
+    },
+    "electrical unchanged": {
+      "pass": 1,
+      "fail": 0
+    },
+    "arc analytic": {
+      "pass": 2000,
+      "fail": 0
+    },
+    "subdivision invariant": {
+      "pass": 2000,
+      "fail": 0
+    }
+  },
+  "failures": [],
+  "seed": "0x13dec033",
+  "regression": [
+    {
+      "name": "teste_motor_dc",
+      "passed": 9005,
+      "failed": 0
+    },
+    {
+      "name": "teste_transmissao",
+      "passed": 4006,
+      "failed": 0
+    },
+    {
+      "name": "teste_pwm",
+      "passed": 4008,
+      "failed": 0
+    },
+    {
+      "name": "teste_pid",
+      "passed": 4009,
+      "failed": 0
+    }
+  ],
+  "environment": "V8 isolado; cinemática ideal, HTML estático; sem navegador, contato físico ou hardware"
+}
