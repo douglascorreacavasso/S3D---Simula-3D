@@ -1,0 +1,105 @@
+{
+  "total": 6010,
+  "passed": 6010,
+  "failed": 0,
+  "groups": {
+    "two destinations": {
+      "pass": 1,
+      "fail": 0
+    },
+    "origin reached": {
+      "pass": 1,
+      "fail": 0
+    },
+    "brake priority": {
+      "pass": 1,
+      "fail": 0
+    },
+    "bad destination": {
+      "pass": 1,
+      "fail": 0
+    },
+    "bad speed": {
+      "pass": 1,
+      "fail": 0
+    },
+    "swapped sources": {
+      "pass": 1,
+      "fail": 0
+    },
+    "exclusive manual": {
+      "pass": 1,
+      "fail": 0
+    },
+    "exclusive PID": {
+      "pass": 1,
+      "fail": 0
+    },
+    "unreachable short run": {
+      "pass": 1,
+      "fail": 0
+    },
+    "signed motor factor": {
+      "pass": 1,
+      "fail": 0
+    },
+    "bounded command": {
+      "pass": 2000,
+      "fail": 0
+    },
+    "turn direction": {
+      "pass": 2000,
+      "fail": 0
+    },
+    "heading wrap": {
+      "pass": 2000,
+      "fail": 0
+    }
+  },
+  "failures": [],
+  "seed": "0x13dec038",
+  "regression": [
+    {
+      "name": "teste_robo_diferencial",
+      "passed": 4007,
+      "failed": 0
+    },
+    {
+      "name": "teste_rodas",
+      "passed": 4010,
+      "failed": 0
+    },
+    {
+      "name": "teste_sensores_robo",
+      "passed": 6010,
+      "failed": 0
+    },
+    {
+      "name": "teste_frenagem",
+      "passed": 2407,
+      "failed": 0
+    },
+    {
+      "name": "teste_varredura",
+      "passed": 6011,
+      "failed": 0
+    }
+  ],
+  "evidence": {
+    "completed": true,
+    "reached": [
+      {
+        "index": 1,
+        "observedAtS": 2.25
+      },
+      {
+        "index": 2,
+        "observedAtS": 4.47
+      }
+    ],
+    "finalX": 0.24390143106163553,
+    "finalZ": 0.6441089819680925,
+    "finalErrorM": 0.008479188436887298
+  },
+  "environment": "V8 isolado; modelos idealizados, HTML estático; sem navegador, hardware ou física 3D"
+}
