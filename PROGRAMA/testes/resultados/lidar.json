@@ -1,0 +1,102 @@
+{
+  "total": 4511,
+  "passed": 4511,
+  "failed": 0,
+  "groups": {
+    "front": {
+      "pass": 1,
+      "fail": 0
+    },
+    "rear": {
+      "pass": 1,
+      "fail": 0
+    },
+    "empty": {
+      "pass": 1,
+      "fail": 0
+    },
+    "boundary range": {
+      "pass": 1,
+      "fail": 0
+    },
+    "inside box": {
+      "pass": 1,
+      "fail": 0
+    },
+    "budget": {
+      "pass": 1,
+      "fail": 0
+    },
+    "integer": {
+      "pass": 1,
+      "fail": 0
+    },
+    "no scenario": {
+      "pass": 1,
+      "fail": 0
+    },
+    "invalid export": {
+      "pass": 1,
+      "fail": 0
+    },
+    "no return excluded": {
+      "pass": 1,
+      "fail": 0
+    },
+    "solver integration": {
+      "pass": 1,
+      "fail": 0
+    },
+    "translation": {
+      "pass": 1500,
+      "fail": 0
+    },
+    "rotation": {
+      "pass": 1500,
+      "fail": 0
+    },
+    "export on obstacle": {
+      "pass": 1500,
+      "fail": 0
+    }
+  },
+  "failures": [],
+  "seed": "0x13dec03a",
+  "regression": [
+    {
+      "name": "teste_planejamento_rota",
+      "passed": 3009,
+      "failed": 0
+    },
+    {
+      "name": "teste_navegacao",
+      "passed": 6010,
+      "failed": 0
+    },
+    {
+      "name": "teste_sensores_robo",
+      "passed": 6010,
+      "failed": 0
+    },
+    {
+      "name": "teste_varredura",
+      "passed": 6011,
+      "failed": 0
+    },
+    {
+      "name": "teste_frenagem",
+      "passed": 2407,
+      "failed": 0
+    }
+  ],
+  "evidence": {
+    "scans": 51,
+    "rayCount": 3672,
+    "hitCount": 338,
+    "exportedPoints": 338,
+    "completed": true,
+    "contacts": 0,
+    "uncertain": 0
+  },
+  "environment": "V8 isolado; geometria ideal e HTML estático; sem navegador, hardware ou física 3D"
+}
