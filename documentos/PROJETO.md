@@ -2,6 +2,11 @@
 
 Autor: Douglas Corrêa Cavasso. Desenvolvido com apoio de ferramentas de IA.
 
+## 2026-12-14 — mapa de ocupação por evidências LiDAR
+- Grade esparsa no plano X/Z, resolução 5 mm a 10 m, índices por piso inclusive coordenadas negativas. Percorre células atravessadas por raios com DDA; retorno marca célula terminal ocupada, ausência de retorno marca célula terminal livre observada. Mantém contagens de evidência livre/ocupada; conflito explícito, ausência = desconhecido. O mapa usa exclusivamente leituras e pose conhecida, não lê a geometria dos obstáculos. Limites de 100.000 células e dois milhões de visitas; falha explícita em vez de mapa parcial.
+- Visualização Canvas da execução completa, exportação JSON versionada, legenda e contagens. Não muda movimento, não é SLAM nem garante espaço livre físico. Exemplo: {"cellM":0.05,"scans":51,"rays":3672,"counts":{"free":7153,"occupied":1,"conflict":16,"observed":7170,"unknownWithinBounds":1740},"visits":177239,"completed":true}.
+- 3011 novos testes e 19541 regressões selecionadas aprovados. HTML inspecionado estaticamente; sem navegador real, hardware ou física 3D. Relatório PROGRAMA/testes/resultados/ocupacao.json.
+
 ## 2026-12-14 — LiDAR planar virtual
 - Varredura ideal de 360 graus, 8–180 raios equiangulares, intervalo de leitura configurável, origem e final incluídos. Limite de 36.000 raios por execução. Distância ao primeiro obstáculo conhecido, indicador de retorno separado da distância máxima. Pose real da simulação, sem ruído, reflexão ou altura; não há localização estimada, SLAM, mapa de ocupação ou replanejamento.
 - Interface mostra pontos amarelos da última leitura até o cursor temporal. JSON completo registra leituras; exportação separada de retornos em mm, Y para cima, Z para frente (s3d.lidar-points v1). Sem retorno não vira ponto; não há deduplicação. O LiDAR não altera os comandos, a trajetória ou frenagem. Demonstração: {"scans":51,"rayCount":3672,"hitCount":338,"exportedPoints":338,"completed":true,"contacts":0,"uncertain":0}.

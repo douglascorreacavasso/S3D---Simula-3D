@@ -257,6 +257,32 @@ function simulationCore(C,P){
   }
   return {format:"s3d.lidar-points",version:1,units:"mm",up:"Y",forward:"Z",points,limitations:"Retornos ideais em plano X/Z, pose verdadeira simulada. Não é SLAM, malha 3D, mapa de ocupação nem importador homologado.",fabricationReady:false};
  }
+ // Evidence grid, not a localization algorithm. Cell indices use floor, including negative coordinates.
+ function occupancyMap(result,cellM=.05){
+  cellM=bounded(cellM,"tamanho da célula",.005,10);
+  const l=result?.lidar;
+  lidarMap(result); // validate all rays, poses and timestamps before accumulating evidence
+  const grid=new Map(),limit=100000,workLimit=2000000;let visits=0;
+  const index=v=>{const i=Math.floor(v/cellM);if(!Number.isSafeInteger(i)||Math.abs(i)>100000000)throw Error("Coordenada fora do limite do mapa.");return i;};
+  const add=(x,z,hit)=>{if(++visits>workLimit)throw Error("Limite de processamento do mapa; aumente o tamanho das células.");const key=x+","+z;let c=grid.get(key);if(!c){if(grid.size>=limit)throw Error("Limite de 100.000 células observadas; aumente o tamanho das células.");c={x,z,free:0,occupied:0};grid.set(key,c);}if(hit)c.occupied++;else c.free++;};
+  for(const scan of l.scans)for(let i=0;i<l.beams;i++){
+   const a=scan.yawRad+i*2*Math.PI/l.beams,d=scan.rangesM[i],dx=d*Math.sin(a),dz=d*Math.cos(a),ex=scan.xM+dx,ez=scan.zM+dz;
+   let x=index(scan.xM),z=index(scan.zM);const endX=index(ex),endZ=index(ez),sx=Math.sign(dx),sz=Math.sign(dz);
+   // Amanatides-Woo traversal. At an exact corner advance both axes; zero-width side touches are excluded.
+   const txStep=sx?cellM/Math.abs(dx):Infinity,tzStep=sz?cellM/Math.abs(dz):Infinity;
+   let tx=sx?((x+(sx>0?1:0))*cellM-scan.xM)/dx:Infinity,tz=sz?((z+(sz>0?1:0))*cellM-scan.zM)/dz:Infinity;
+   while(x!==endX||z!==endZ){
+    add(x,z,false);
+    const nx=x===endX?Infinity:tx,nz=z===endZ?Infinity:tz;
+    if(nx<nz){x+=sx;tx+=txStep;}else if(nz<nx){z+=sz;tz+=tzStep;}else{x+=sx;z+=sz;tx+=txStep;tz+=tzStep;}
+   }
+   add(endX,endZ,!!scan.hits[i]);
+  }
+  const counts={free:0,occupied:0,conflict:0},cells=[...grid.values()].sort((a,b)=>a.z-b.z||a.x-b.x).map(c=>{const state=c.free&&c.occupied?"conflict":c.occupied?"occupied":"free";counts[state]++;return {...c,state};});
+  let bounds=null;if(cells.length){let minX=Infinity,maxX=-Infinity,minZ=Infinity,maxZ=-Infinity;for(const c of cells){minX=Math.min(minX,c.x);maxX=Math.max(maxX,c.x);minZ=Math.min(minZ,c.z);maxZ=Math.max(maxZ,c.z);}bounds={minX,maxX,minZ,maxZ};}
+  const area=bounds?(bounds.maxX-bounds.minX+1)*(bounds.maxZ-bounds.minZ+1):0;
+  return {format:"s3d.occupancy-grid",version:1,cellM,originM:[0,0],axes:"X/Z",cells,bounds,counts:{...counts,observed:cells.length,unknownWithinBounds:Number.isSafeInteger(area)?area-cells.length:null},visits,method:"ray-traversal-evidence-counts",limitations:"Células ausentes são desconhecidas, não livres. Contagens conflitantes são preservadas. A grade é uma discretização de raios ideais com pose conhecida; não é SLAM nem prova de espaço seguro.",fabricationReady:false};
+ }
  function observeEnvironment(e,pose){
   const {xM:x,zM:z,yawRad:yaw}=pose;
   if(![x,z,yaw].every(Number.isFinite))throw Error("Pose do sensor inválida.");
@@ -441,6 +467,6 @@ function simulationCore(C,P){
   if(![voltageV,part.currentA,part.powerW].every(Number.isFinite))throw Error("Medição inválida.");
   return {red,black,voltageV,component:id,currentA:part.currentA,powerW:part.powerW};
  }
- return {dc,dividerExample,ledExample,rc,thermal,value,measure,capacitance,inductance,transient,transientExample,rlcExample,motorParameters,motorExample,gearParameters,pwmParameters,pwmAt,pidParameters,pidStep,encoderCount,robotParameters,robotStep,robotExample,robotTrajectory,wheelDriveParameters,environmentParameters,rayBox,observeEnvironment,brakeParameters,sweepRobot,navigationParameters,navigationStep,planRoute,lidarParameters,lidarScan,lidarMap};
+ return {dc,dividerExample,ledExample,rc,thermal,value,measure,capacitance,inductance,transient,transientExample,rlcExample,motorParameters,motorExample,gearParameters,pwmParameters,pwmAt,pidParameters,pidStep,encoderCount,robotParameters,robotStep,robotExample,robotTrajectory,wheelDriveParameters,environmentParameters,rayBox,observeEnvironment,brakeParameters,sweepRobot,navigationParameters,navigationStep,planRoute,lidarParameters,lidarScan,lidarMap,occupancyMap};
 }
 if(typeof module!=='undefined')module.exports=simulationCore;

@@ -1,0 +1,102 @@
+{
+  "total": 3011,
+  "passed": 3011,
+  "failed": 0,
+  "groups": {
+    "front return occupied": {
+      "pass": 1,
+      "fail": 0
+    },
+    "free ray before obstacle": {
+      "pass": 1,
+      "fail": 0
+    },
+    "negative indexes": {
+      "pass": 1,
+      "fail": 0
+    },
+    "unknown not invented": {
+      "pass": 1,
+      "fail": 0
+    },
+    "invalid cell": {
+      "pass": 1,
+      "fail": 0
+    },
+    "invalid scan": {
+      "pass": 1,
+      "fail": 0
+    },
+    "no returns no occupied": {
+      "pass": 1,
+      "fail": 0
+    },
+    "conflicting evidence": {
+      "pass": 1,
+      "fail": 0
+    },
+    "duplicate scans counts": {
+      "pass": 1,
+      "fail": 0
+    },
+    "zero distance": {
+      "pass": 1,
+      "fail": 0
+    },
+    "work guard": {
+      "pass": 1,
+      "fail": 0
+    },
+    "all hit endpoints marked": {
+      "pass": 1000,
+      "fail": 0
+    },
+    "counts conserved": {
+      "pass": 1000,
+      "fail": 0
+    },
+    "deterministic and input unchanged": {
+      "pass": 1000,
+      "fail": 0
+    }
+  },
+  "failures": [],
+  "seed": "0x13dec03b",
+  "regression": [
+    {
+      "name": "teste_lidar",
+      "passed": 4511,
+      "failed": 0
+    },
+    {
+      "name": "teste_planejamento_rota",
+      "passed": 3009,
+      "failed": 0
+    },
+    {
+      "name": "teste_sensores_robo",
+      "passed": 6010,
+      "failed": 0
+    },
+    {
+      "name": "teste_varredura",
+      "passed": 6011,
+      "failed": 0
+    }
+  ],
+  "evidence": {
+    "cellM": 0.05,
+    "scans": 51,
+    "rays": 3672,
+    "counts": {
+      "free": 7153,
+      "occupied": 1,
+      "conflict": 16,
+      "observed": 7170,
+      "unknownWithinBounds": 1740
+    },
+    "visits": 177239,
+    "completed": true
+  },
+  "environment": "V8 isolado; geometria ideal, HTML estático; sem navegador, hardware ou física 3D"
+}
