@@ -1,0 +1,20 @@
+const C=require('../web/oficina_circuitos/core.js')();const P=require('../web/projeto/projeto.js')(C);const S=require('../web/simulacao/simulacao.js')(C,P);
+function tests(S){
+ let total=0,failed=0;const groups={},failures=[],near=(a,b)=>Math.abs(a-b)<=1e-9*Math.max(1,Math.abs(b)),reject=f=>{try{f();return false}catch{return true}};
+ function test(g,f){total++;const a=groups[g]??={pass:0,fail:0};try{if(!f())throw Error("assert");a.pass++;}catch(e){failed++;a.fail++;if(failures.length<15)failures.push({g,cycle:total,error:String(e)});}}
+ const project=S.robotExample(),robot={leftId:"p2",rightId:"p4",radiusM:.03,trackM:.15,leftFactor:1,rightFactor:1},steps=100,duration=2,dt=duration/steps,drive={leftSource:"p1",rightSource:"p3",segments:[{until:steps,left:.6,right:1}]},scene={rangeM:3,bodyRadiusM:.09,obstacles:[{minX:-.5,maxX:.5,minZ:.7,maxZ:.8}]},opts={duration,steps,robot,wheelDrive:drive,environment:scene},run=(o={})=>S.transient(project,{...opts,...o});
+ test("missing scenario",()=>reject(()=>run({environment:undefined,proximityBrake:{marginM:.2}})));
+ test("missing drive",()=>reject(()=>run({wheelDrive:undefined,proximityBrake:{marginM:.2}})));
+ test("invalid margin",()=>[-1,3,NaN,"0.2"].every(m=>reject(()=>run({proximityBrake:{marginM:m}}))));
+ test("initial contact",()=>{const q=run({environment:{...scene,obstacles:[{minX:-1,maxX:1,minZ:-1,maxZ:1}]},proximityBrake:{marginM:0}});return q.proximityBrake.trigger.observedAtS===0&&q.proximityBrake.brakeIntervals===steps&&q.samples.every(x=>x.brake_active===1&&x.p2_A===0&&x.p4_A===0);});
+ test("empty scenario unchanged",()=>{const environment={...scene,obstacles:[]},a=run({environment,proximityBrake:{marginM:.2}}),b=run({environment});return a.proximityBrake.trigger===null&&a.samples.every((x,i)=>x.brake_active===0&&x.p2_rad===b.samples[i].p2_rad);});
+ test("default avoids sampled contact",()=>{const options={duration:3,steps:600,wheelDrive:{...drive,segments:[{until:600,left:.6,right:1}]},environment:{...scene,rangeM:2}},a=run({...options,proximityBrake:{marginM:.2}}),b=run(options);return a.proximityBrake.trigger!==null&&a.environment.firstContactS===null&&b.environment.firstContactS!==null&&a.samples.at(-1).robot_zM<b.samples.at(-1).robot_zM;});
+ test("inertia after command zero",()=>{const q=run({proximityBrake:{marginM:.2}}),k=q.proximityBrake.trigger.firstBrakeInterval;return k>1&&q.samples[k-1].wheel_left_V===0&&q.samples[k-1].p2_rad>q.samples[k-2].p2_rad;});
+ let seed=0x13dec036;const rand=()=>{seed=(Math.imul(seed,1664525)+1013904223)>>>0;return seed/2**32;};
+ for(let i=0;i<1200;i++){const obstacleZ=.12+rand()*1.8,marginM=rand()*.4,environment={...scene,obstacles:[{minX:-.5,maxX:.5,minZ:obstacleZ,maxZ:obstacleZ+.1}]},base=run({environment}),expected=[base.environment.initialObservation,...base.samples.slice(0,-1)].findIndex(x=>x.robot_clearanceM<=marginM);
+ test("trigger timing and latch",()=>{const q=run({environment,proximityBrake:{marginM}}),trigger=q.proximityBrake.trigger;return (expected<0?trigger===null:trigger.firstBrakeInterval===expected+1&&near(trigger.observedAtS,expected*dt))&&q.samples.every((x,k)=>x.brake_active===Number(expected>=0&&k>=expected)&&x.wheel_left_command===(expected>=0&&k>=expected?0:.6)&&x.wheel_right_requested===1)&&q.proximityBrake.brakeIntervals===(expected<0?0:steps-expected);});
+ test("manual schedule equivalence",()=>{const q=run({environment,proximityBrake:{marginM}}),segments=expected<0?drive.segments:expected===0?[{until:steps,left:0,right:0}]:[{until:expected,left:.6,right:1},{until:steps,left:0,right:0}],manual=run({environment,wheelDrive:{...drive,segments}});return q.samples.every((x,k)=>near(x.p2_A,manual.samples[k].p2_A)&&near(x.p4_rad,manual.samples[k].p4_rad)&&near(x.robot_zM,manual.samples[k].robot_zM))&&q.maxKclResidualA<1e-8&&q.maxMotorEnergyResidualJ<1e-8;});
+ }
+ return {total,passed:total-failed,failed,groups,failures,seed:"0x13dec036"};
+}
+const result=tests(S);console.log(JSON.stringify(result,null,2));if(result.failed)process.exitCode=1;

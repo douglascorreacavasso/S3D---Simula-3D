@@ -2,6 +2,11 @@
 
 Autor: Douglas Corrêa Cavasso. Desenvolvido com apoio de ferramentas de IA.
 
+## 2026-12-14 — frenagem automática por proximidade
+- Opção para robô com cenário e duas fontes dedicadas: usa a distância geométrica entre disco e obstáculo na amostra anterior, com margem menor que alcance. No primeiro acionamento, trava os dois comandos em 0 V até o fim da execução; preserva corrente, inércia e trajetória calculada. Registra instante observado, primeiro intervalo de frenagem, quantidade de intervalos, comandos solicitados/aplicados e realimentação. Não é exclusivamente baseado nos três raios; não é sensor físico, sistema de segurança ou garantia contra colisão. A detecção de contato continua amostrada.
+- Exemplo comparativo de aproximação retilínea, configurado para reproduzir com/sem a opção, sem alterar os modelos anteriores. Resultado calculado: {"on":{"trigger":{"observedAtS":1.0150000000000001,"firstBrakeInterval":204,"clearanceM":0.19924946535366286},"firstContactS":null,"minClearanceM":0.07267399727114274,"finalZ":0.5373260027288572},"off":{"firstContactS":1.395,"minClearanceM":-0.09,"finalZ":1.4599311573199114}}.
+- 2407 novos testes aprovados, 27041 regressões selecionadas aprovadas; validação temporal, equivalência a comandos manuais, rejeições e inércia. HTML inspecionado estaticamente, sem navegador real, hardware ou física 3D. Evidência PROGRAMA/testes/resultados/frenagem.json.
+
 ## 2026-12-14 — cenário, sensores e diagnóstico de contato
 - Até 64 obstáculos retangulares no plano X/Z, três raios ideais (frente, esquerda, direita) a partir do centro, alcance configurável e indicador de retorno distinto do valor máximo. Corpo aproximado por disco, distância mínima limitada ao alcance, contato amostrado (inclusive t=0), primeiro contato e contagem de amostras. Cenário e leituras em JSON/CSV; vista superior com obstáculos e indicador de contato sincronizado ao cursor.
 - Não é sensor físico, mapa de ocupação inferido, navegação autônoma ou colisão contínua. Não altera movimento, não evita atravessar obstáculos e pode perder contatos entre amostras. Raio do corpo e cenário didáticos.

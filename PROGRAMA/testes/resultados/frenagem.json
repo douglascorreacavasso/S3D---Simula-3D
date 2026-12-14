@@ -1,0 +1,90 @@
+{
+  "total": 2407,
+  "passed": 2407,
+  "failed": 0,
+  "groups": {
+    "missing scenario": {
+      "pass": 1,
+      "fail": 0
+    },
+    "missing drive": {
+      "pass": 1,
+      "fail": 0
+    },
+    "invalid margin": {
+      "pass": 1,
+      "fail": 0
+    },
+    "initial contact": {
+      "pass": 1,
+      "fail": 0
+    },
+    "empty scenario unchanged": {
+      "pass": 1,
+      "fail": 0
+    },
+    "default avoids sampled contact": {
+      "pass": 1,
+      "fail": 0
+    },
+    "inertia after command zero": {
+      "pass": 1,
+      "fail": 0
+    },
+    "trigger timing and latch": {
+      "pass": 1200,
+      "fail": 0
+    },
+    "manual schedule equivalence": {
+      "pass": 1200,
+      "fail": 0
+    }
+  },
+  "failures": [],
+  "seed": "0x13dec036",
+  "regression": [
+    {
+      "name": "teste_robo_diferencial",
+      "passed": 4007,
+      "failed": 0
+    },
+    {
+      "name": "teste_rodas",
+      "passed": 4010,
+      "failed": 0
+    },
+    {
+      "name": "teste_sensores_robo",
+      "passed": 6010,
+      "failed": 0
+    },
+    {
+      "name": "teste_pid",
+      "passed": 4009,
+      "failed": 0
+    },
+    {
+      "name": "teste_motor_dc",
+      "passed": 9005,
+      "failed": 0
+    }
+  ],
+  "demo": {
+    "on": {
+      "trigger": {
+        "observedAtS": 1.0150000000000001,
+        "firstBrakeInterval": 204,
+        "clearanceM": 0.19924946535366286
+      },
+      "firstContactS": null,
+      "minClearanceM": 0.07267399727114274,
+      "finalZ": 0.5373260027288572
+    },
+    "off": {
+      "firstContactS": 1.395,
+      "minClearanceM": -0.09,
+      "finalZ": 1.4599311573199114
+    }
+  },
+  "environment": "V8 isolado; geometria e dinâmica idealizadas, HTML estático; sem navegador, hardware ou física 3D"
+}
