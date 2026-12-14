@@ -2,6 +2,11 @@
 
 Autor: Douglas Corrêa Cavasso. Desenvolvido com apoio de ferramentas de IA.
 
+## 2026-12-14 — cenário, sensores e diagnóstico de contato
+- Até 64 obstáculos retangulares no plano X/Z, três raios ideais (frente, esquerda, direita) a partir do centro, alcance configurável e indicador de retorno distinto do valor máximo. Corpo aproximado por disco, distância mínima limitada ao alcance, contato amostrado (inclusive t=0), primeiro contato e contagem de amostras. Cenário e leituras em JSON/CSV; vista superior com obstáculos e indicador de contato sincronizado ao cursor.
+- Não é sensor físico, mapa de ocupação inferido, navegação autônoma ou colisão contínua. Não altera movimento, não evita atravessar obstáculos e pode perder contatos entre amostras. Raio do corpo e cenário didáticos.
+- 6010 novos testes aprovados, 21031 regressões selecionadas aprovadas. Comparação analítica de raios, translação, rotação, distância, contatos iniciais e preservação da trajetória. HTML inspecionado estaticamente, sem navegador real/hardware. Evidência PROGRAMA/testes/resultados/sensores_robo.json.
+
 ## 2026-12-14 — comandos independentes das rodas
 - Controle opcional de duas fontes dedicadas diretamente ligadas aos motores do robô diferencial, pares de nós distintos, comandos assinados de -1 a +1 por até 32 segmentos de intervalos inteiros crescentes. Cada comando altera a tensão média ideal da fonte no solver, não apenas a animação. Sequência de exemplo com curva, inversão e frenagem elétrica ideal. Exporta comandos, tensões, segmento, trajetória e parâmetros. Mantém modos anteriores; exclusão mútua com PWM manual e PID individual. Não é controle de velocidade, ponte H física ou navegação autônoma. Sem detecção de colisão ou contato com solo.
 - 4010 novos testes aprovados, 25035 regressões selecionadas aprovadas. Comparação de recorrências dos dois motores, sequência, trajetória e entradas inválidas. HTML verificado estaticamente; sem navegador, hardware ou núcleo físico 3D. Evidência PROGRAMA/testes/resultados/rodas.json.

@@ -1,0 +1,84 @@
+{
+  "total": 6010,
+  "passed": 6010,
+  "failed": 0,
+  "groups": {
+    "front": {
+      "pass": 1,
+      "fail": 0
+    },
+    "inside": {
+      "pass": 1,
+      "fail": 0
+    },
+    "range boundary": {
+      "pass": 1,
+      "fail": 0
+    },
+    "no return": {
+      "pass": 1,
+      "fail": 0
+    },
+    "empty": {
+      "pass": 1,
+      "fail": 0
+    },
+    "bad box": {
+      "pass": 1,
+      "fail": 0
+    },
+    "bad range": {
+      "pass": 1,
+      "fail": 0
+    },
+    "requires robot": {
+      "pass": 1,
+      "fail": 0
+    },
+    "initial contact": {
+      "pass": 1,
+      "fail": 0
+    },
+    "does not alter trajectory": {
+      "pass": 1,
+      "fail": 0
+    },
+    "translated ray and clearance": {
+      "pass": 2000,
+      "fail": 0
+    },
+    "rotated sensor": {
+      "pass": 2000,
+      "fail": 0
+    },
+    "nearest obstacle order": {
+      "pass": 2000,
+      "fail": 0
+    }
+  },
+  "failures": [],
+  "seed": "0x13dec035",
+  "regression": [
+    {
+      "name": "teste_robo_diferencial",
+      "passed": 4007,
+      "failed": 0
+    },
+    {
+      "name": "teste_rodas",
+      "passed": 4010,
+      "failed": 0
+    },
+    {
+      "name": "teste_pid",
+      "passed": 4009,
+      "failed": 0
+    },
+    {
+      "name": "teste_motor_dc",
+      "passed": 9005,
+      "failed": 0
+    }
+  ],
+  "environment": "V8 isolado; geometria ideal, HTML estático; sem navegador, hardware ou física 3D"
+}
