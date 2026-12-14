@@ -2,6 +2,10 @@
 
 Autor: Douglas Corrêa Cavasso. Desenvolvido com apoio de ferramentas de IA.
 
+## 2026-12-14 — comandos independentes das rodas
+- Controle opcional de duas fontes dedicadas diretamente ligadas aos motores do robô diferencial, pares de nós distintos, comandos assinados de -1 a +1 por até 32 segmentos de intervalos inteiros crescentes. Cada comando altera a tensão média ideal da fonte no solver, não apenas a animação. Sequência de exemplo com curva, inversão e frenagem elétrica ideal. Exporta comandos, tensões, segmento, trajetória e parâmetros. Mantém modos anteriores; exclusão mútua com PWM manual e PID individual. Não é controle de velocidade, ponte H física ou navegação autônoma. Sem detecção de colisão ou contato com solo.
+- 4010 novos testes aprovados, 25035 regressões selecionadas aprovadas. Comparação de recorrências dos dois motores, sequência, trajetória e entradas inválidas. HTML verificado estaticamente; sem navegador, hardware ou núcleo físico 3D. Evidência PROGRAMA/testes/resultados/rodas.json.
+
 ## 2026-12-14 — robô diferencial e exportação de trajetória
 - Exemplo de dois motores DC e duas fontes com referência comum. Cinemática diferencial por incremento angular dos eixos calculados, raio, bitola e fatores assinados roda/motor. Integração por arco com limite estável para linha reta; X direita, Y cima, Z frente, yaw positivo em Y. Trajetória X/Z, distância percorrida pelo centro e orientação, vista superior SVG sincronizada com cursor dos eixos. Exporta JSON próprio s3d.robot-trajectory v1 em mm, com origem t=0 e ângulo Y em radianos; não é formato homologado/importador do motor 3D.
 - Sem força de contato, escorregamento, colisão, massa translacional ou carga das rodas refletida no circuito; fatores independentes da transmissão opcional (relativos ao eixo motor). Controle manual/PID anterior continua limitado a uma fonte por execução. Configuração didática, sem fabricação.

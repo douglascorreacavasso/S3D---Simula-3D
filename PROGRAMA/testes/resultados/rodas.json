@@ -1,0 +1,85 @@
+{
+  "total": 4010,
+  "passed": 4010,
+  "failed": 0,
+  "groups": {
+    "duplicate source": {
+      "pass": 1,
+      "fail": 0
+    },
+    "swapped source": {
+      "pass": 1,
+      "fail": 0
+    },
+    "incomplete sequence": {
+      "pass": 1,
+      "fail": 0
+    },
+    "unordered segments": {
+      "pass": 1,
+      "fail": 0
+    },
+    "out of bounds": {
+      "pass": 1,
+      "fail": 0
+    },
+    "zero command": {
+      "pass": 1,
+      "fail": 0
+    },
+    "full command legacy": {
+      "pass": 1,
+      "fail": 0
+    },
+    "exclusive PWM": {
+      "pass": 1,
+      "fail": 0
+    },
+    "exclusive PID": {
+      "pass": 1,
+      "fail": 0
+    },
+    "no robot": {
+      "pass": 1,
+      "fail": 0
+    },
+    "independent motor recurrences": {
+      "pass": 2000,
+      "fail": 0
+    },
+    "sequence and trajectory": {
+      "pass": 2000,
+      "fail": 0
+    }
+  },
+  "failures": [],
+  "seed": "0x13dec034",
+  "regression": [
+    {
+      "name": "teste_motor_dc",
+      "passed": 9005,
+      "failed": 0
+    },
+    {
+      "name": "teste_transmissao",
+      "passed": 4006,
+      "failed": 0
+    },
+    {
+      "name": "teste_pwm",
+      "passed": 4008,
+      "failed": 0
+    },
+    {
+      "name": "teste_pid",
+      "passed": 4009,
+      "failed": 0
+    },
+    {
+      "name": "teste_robo_diferencial",
+      "passed": 4007,
+      "failed": 0
+    }
+  ],
+  "environment": "V8 isolado; cálculo idealizado e HTML estático; sem navegador, hardware ou física 3D"
+}
