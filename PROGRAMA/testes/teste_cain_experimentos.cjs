@@ -1,0 +1,9 @@
+const assert=require('node:assert/strict'),test=require('node:test'),C=require('../web/oficina_circuitos/core.js')(),Pj=require('../web/projeto/projeto.js')(C),S=require('../web/simulacao/simulacao.js')(C,Pj),P=require('../web/simulacao/cain-s3d-planner.js'),L=require('../web/simulacao/cain-s3d-experiments.js')(S,P);
+const q=(goal,method='baseline',over={})=>({goal,method,seed:145,horizon:6,budget:300,...over});
+for(const d of L.defs)test('virtual proof '+d.id,()=>{const e=L.experiment(d.id,145);assert.ok(e.ok);assert.equal(e.fabricationReady,false);assert.ok(e.checks.every(x=>x.ok))});
+for(const m of ['baseline','astar','adaptive']){
+ test(m+' RC proof and replay',()=>{const b=q('rc',m),r=L.generate(b);assert.equal(r.status,'verified');assert.ok(r.results.length<=3);assert.equal(new Set(r.results.map(x=>x.signature)).size,r.results.length);for(const c of r.results){assert.ok(L.verify(c));assert.equal(c.path.length,L.oracle(b).min);assert.equal(c.device,false);assert.equal(c.projectMutation,false)}})
+ test(m+' analogical transfer',()=>{const b=q('transfer',m),r=L.generate(b);assert.ok(r.results.length>0);assert.ok(r.results.every(x=>x.path.includes('analogy')&&L.verify(x)));assert.equal(L.oracle(b).min,3)})
+ test(m+' budget and impossible horizon',()=>{const b=q('mixed',m,{horizon:1});assert.equal(L.oracle(b).possible,false);assert.equal(L.generate(b).status,'abstained')})
+}
+test('reject invalid and tampered receipt',()=>{for(const x of [{goal:'other'},{method:'other'},{seed:-1},{budget:1},{horizon:0},{device:true}])assert.throws(()=>L.request(q('rc','baseline',x)));const r=L.generate(q('rc')).results[0];assert.throws(()=>L.verify({...r,device:true}));const c=JSON.parse(JSON.stringify(r));c.proof[0].checks[0].actual+=1;delete c.sha256;c.sha256=L.hash(c);assert.throws(()=>L.verify(c))})

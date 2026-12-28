@@ -19,3 +19,5 @@
 *.docx binary
 *.xlsx binary
 # --- fim do bloco ---
+PROGRAMA/web/simulacao/cain-s3d-planner.js -text
+PROGRAMA/web/simulacao/cain-s3d-experiments.js -text

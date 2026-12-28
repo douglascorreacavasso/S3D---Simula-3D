@@ -1,0 +1,12 @@
+{
+ "nome":"S3D Simula 3D Experimental",
+ "app_id":"S3D.Simula3D.Experimental",
+ "pasta":"S3D-Simula3D-Experimental",
+ "versao":"0.1.0",
+ "modo":"web",
+ "executavel":"S3D-Experimental.exe",
+ "icone":"packaging/s3d-original-icon.ico",
+ "web":{"raiz":"PROGRAMA/web","indice":"index.html","excluir":[]},
+ "webview2":false,
+ "requisitos":[]
+}
