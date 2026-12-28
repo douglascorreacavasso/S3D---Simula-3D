@@ -8,9 +8,9 @@ for f in (S/'PROGRAMA/web').rglob('*'):
 sha=lambda p:hashlib.sha256(p.read_bytes()).hexdigest()
 manifest={str(x.relative_to(payload)).replace('\\','/'):sha(x) for x in payload.rglob('*') if x.is_file()}
 (O/'payload-manifest.json').write_text(json.dumps(manifest,indent=2),encoding='utf-8')
-prior=O/'prior';shutil.copytree(payload,prior);(prior/'versao.txt').write_text('0.0.9\n',encoding='ascii')
+prior=O/'prior';shutil.copytree(payload,prior);(prior/'versao.txt').write_text('0.1.0\n',encoding='ascii')
 iscc=pathlib.Path(os.environ.get('ProgramFiles(x86)',r'C:\Program Files (x86)'))/'Inno Setup 6'/'ISCC.exe';assert iscc.is_file()
-for ver,src in [('0.0.9',prior),('0.1.0',payload)]:
+for ver,src in [('0.1.0',prior),('0.1.1',payload)]:
  subprocess.run([str(iscc),'/DAppVersion='+ver,'/DPayload='+str(src),'/DOutput='+str(O),str(S/'packaging/s3d-experimental.iss')],check=True)
-receipt={'commit':subprocess.check_output(['git','-C',str(S),'rev-parse','HEAD'],text=True).strip(),'current':sha(O/'S3D-Experimental-Setup-0.1.0.exe'),'prior_synthetic':sha(O/'S3D-Experimental-Setup-0.0.9.exe'),'payload_count':len(manifest),'exe':manifest['S3D-Experimental.exe'],'manifest':sha(O/'payload-manifest.json'),'source_web_count':sum(x.is_file() for x in (S/'PROGRAMA/web').rglob('*'))}
+receipt={'commit':subprocess.check_output(['git','-C',str(S),'rev-parse','HEAD'],text=True).strip(),'current':sha(O/'S3D-Experimental-Setup-0.1.1.exe'),'prior_synthetic':sha(O/'S3D-Experimental-Setup-0.1.0.exe'),'payload_count':len(manifest),'exe':manifest['S3D-Experimental.exe'],'manifest':sha(O/'payload-manifest.json'),'source_web_count':sum(x.is_file() for x in (S/'PROGRAMA/web').rglob('*'))}
 (O/'build-receipt.json').write_text(json.dumps(receipt,indent=2),encoding='utf-8');print(receipt)

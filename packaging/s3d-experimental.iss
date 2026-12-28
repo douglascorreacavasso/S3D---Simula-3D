@@ -1,6 +1,6 @@
 #define AppName "S3D Simula 3D Experimental"
 #ifndef AppVersion
-#define AppVersion "0.1.0"
+#define AppVersion "0.1.1"
 #endif
 #ifndef Payload
 #error Payload must be supplied by the packaging command

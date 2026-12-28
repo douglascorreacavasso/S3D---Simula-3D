@@ -26,10 +26,30 @@ try:
   with page.expect_download() as d:page.locator('.sc-card').first.get_by_role('button',name='Exportar recibo JSON').click()
   r=json.loads(Path(d.value.path()).read_text(encoding='utf-8'));assert r['schema']=='s3d.cain-virtual-experiments/1' and r['fabricationReady'] is False and r['device'] is False
   page.locator('#scGoal').select_option('rc');page.locator('#scMethod').select_option('adaptive');page.locator('#scRun').click();page.locator('.sc-card').first.wait_for(timeout=20000);count2=page.locator('.sc-card').count();assert count2>=1
+  graph_key='grafo-aprendizado:S3D-CAIN-R24-virtual-only'
+  legacy=page.evaluate("localStorage.getItem('s3d.cain-virtual-experiment-feedback.v1')")
+  page.evaluate("localStorage.setItem('grafo-aprendizado:S3D-host-QA','separate')") # fixture only
+  assert count2>=2
+  learned=page.locator('.sc-card').last.get_attribute('data-signature')
+  page.locator('.sc-card').last.get_by_role('button',name='Útil',exact=True).click()
+  page.wait_for_function("(k)=>JSON.parse(localStorage.getItem(k)||'null')?.eventos.length===1",arg=graph_key)
+  persisted=page.evaluate("(k)=>localStorage.getItem(k)",graph_key)
+  page.reload(wait_until='domcontentloaded');page.locator('#s3dCainOpen').click();page.locator('#scGoal').select_option('rc');page.locator('#scMethod').select_option('adaptive');page.locator('#scRun').click();page.locator('.sc-card').first.wait_for(timeout=20000)
+  assert page.locator('.sc-card').first.get_attribute('data-signature')==learned
+  assert page.evaluate("(k)=>localStorage.getItem(k)",graph_key)==persisted
+  page.locator('.sc-card').first.get_by_role('button',name='Não útil',exact=True).click()
+  page.locator('.sc-card').first.get_by_text('Feedback CAIN já registrado (imutável).').wait_for(timeout=20000)
+  assert page.evaluate("(k)=>localStorage.getItem(k)",graph_key)==persisted
+  page.locator('.sc-card').nth(1).get_by_role('button',name='Não útil',exact=True).click()
+  page.wait_for_function("(k)=>JSON.parse(localStorage.getItem(k)||'null')?.eventos.length===2",arg=graph_key)
+  graph=json.loads(page.evaluate("(k)=>localStorage.getItem(k)",graph_key))
+  assert sum(x['acertos'] for x in graph['arestas'].values())==1 and sum(x['erros'] for x in graph['arestas'].values())==1
+  assert page.evaluate("localStorage.getItem('grafo-aprendizado:S3D-host-QA')")=='separate'
+  assert page.evaluate("localStorage.getItem('s3d.cain-virtual-experiment-feedback.v1')")==legacy
   page.screenshot(path=str(out.with_suffix('.png')))
   page.locator('#scGoal').select_option('mixed');page.locator('#scHorizon').fill('1');page.locator('#scRun').click();page.wait_for_function("document.getElementById('scRun').disabled===false");assert page.locator('.sc-card').count()==0 and page.locator('#scStatus').inner_text().startswith('Absten')
   page.locator('#s3dCainDialog .sc-head button').click();assert page.locator('#s3dCainDialog').is_hidden()
-  proof={'baseline':count,'adaptive':count2,'blocked':0,'feedback':True,'receipt':r['schema'],'errors':errors,'external_blocked':external,'posts_blocked':blocked};print(json.dumps(proof,ensure_ascii=True));out.write_text(json.dumps(proof,indent=2),encoding='utf-8');assert not errors and not blocked and all(x in {'me.kis.v2.scr.kaspersky-labs.com'} for x in external)
+  proof={'baseline':count,'adaptive':count2,'blocked':0,'feedback':True,'graph_feedback':True,'graph_events':2,'graph_reload':True,'graph_dedup':True,'graph_isolated':True,'receipt':r['schema'],'errors':errors,'external_blocked':external,'posts_blocked':blocked};print(json.dumps(proof,ensure_ascii=True));out.write_text(json.dumps(proof,indent=2),encoding='utf-8');assert not errors and not blocked and all(x in {'me.kis.v2.scr.kaspersky-labs.com'} for x in external)
   browser.close()
 finally:
  if srv:srv.shutdown()
