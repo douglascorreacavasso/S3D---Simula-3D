@@ -1,0 +1,278 @@
+{
+  "scope": "One combined mathematical experiment; native sequence horizon one. Equal transition budget, extended receiver action space, not superiority of optimizer.",
+  "seeds": 12,
+  "rows": [
+    {
+      "seed": 92641,
+      "budget": 60,
+      "baseline": "abstained",
+      "fallback": "abstained_budget",
+      "used": 56
+    },
+    {
+      "seed": 92641,
+      "budget": 120,
+      "baseline": "abstained",
+      "fallback": "verified",
+      "used": 97
+    },
+    {
+      "seed": 92641,
+      "budget": 300,
+      "baseline": "abstained",
+      "fallback": "verified",
+      "used": 97
+    },
+    {
+      "seed": 38217,
+      "budget": 60,
+      "baseline": "abstained",
+      "fallback": "abstained_budget",
+      "used": 56
+    },
+    {
+      "seed": 38217,
+      "budget": 120,
+      "baseline": "abstained",
+      "fallback": "verified",
+      "used": 97
+    },
+    {
+      "seed": 38217,
+      "budget": 300,
+      "baseline": "abstained",
+      "fallback": "verified",
+      "used": 97
+    },
+    {
+      "seed": 117007,
+      "budget": 60,
+      "baseline": "abstained",
+      "fallback": "abstained_budget",
+      "used": 56
+    },
+    {
+      "seed": 117007,
+      "budget": 120,
+      "baseline": "abstained",
+      "fallback": "verified",
+      "used": 97
+    },
+    {
+      "seed": 117007,
+      "budget": 300,
+      "baseline": "abstained",
+      "fallback": "verified",
+      "used": 97
+    },
+    {
+      "seed": 240177,
+      "budget": 60,
+      "baseline": "abstained",
+      "fallback": "abstained_budget",
+      "used": 56
+    },
+    {
+      "seed": 240177,
+      "budget": 120,
+      "baseline": "abstained",
+      "fallback": "verified",
+      "used": 97
+    },
+    {
+      "seed": 240177,
+      "budget": 300,
+      "baseline": "abstained",
+      "fallback": "verified",
+      "used": 97
+    },
+    {
+      "seed": 5027,
+      "budget": 60,
+      "baseline": "abstained",
+      "fallback": "abstained_budget",
+      "used": 56
+    },
+    {
+      "seed": 5027,
+      "budget": 120,
+      "baseline": "abstained",
+      "fallback": "verified",
+      "used": 97
+    },
+    {
+      "seed": 5027,
+      "budget": 300,
+      "baseline": "abstained",
+      "fallback": "verified",
+      "used": 97
+    },
+    {
+      "seed": 110122,
+      "budget": 60,
+      "baseline": "abstained",
+      "fallback": "abstained_budget",
+      "used": 56
+    },
+    {
+      "seed": 110122,
+      "budget": 120,
+      "baseline": "abstained",
+      "fallback": "verified",
+      "used": 97
+    },
+    {
+      "seed": 110122,
+      "budget": 300,
+      "baseline": "abstained",
+      "fallback": "verified",
+      "used": 97
+    },
+    {
+      "seed": 33107,
+      "budget": 60,
+      "baseline": "abstained",
+      "fallback": "abstained_budget",
+      "used": 56
+    },
+    {
+      "seed": 33107,
+      "budget": 120,
+      "baseline": "abstained",
+      "fallback": "verified",
+      "used": 97
+    },
+    {
+      "seed": 33107,
+      "budget": 300,
+      "baseline": "abstained",
+      "fallback": "verified",
+      "used": 97
+    },
+    {
+      "seed": 400023,
+      "budget": 60,
+      "baseline": "abstained",
+      "fallback": "abstained_budget",
+      "used": 56
+    },
+    {
+      "seed": 400023,
+      "budget": 120,
+      "baseline": "abstained",
+      "fallback": "verified",
+      "used": 97
+    },
+    {
+      "seed": 400023,
+      "budget": 300,
+      "baseline": "abstained",
+      "fallback": "verified",
+      "used": 97
+    },
+    {
+      "seed": 90817,
+      "budget": 60,
+      "baseline": "abstained",
+      "fallback": "abstained_budget",
+      "used": 56
+    },
+    {
+      "seed": 90817,
+      "budget": 120,
+      "baseline": "abstained",
+      "fallback": "verified",
+      "used": 97
+    },
+    {
+      "seed": 90817,
+      "budget": 300,
+      "baseline": "abstained",
+      "fallback": "verified",
+      "used": 97
+    },
+    {
+      "seed": 75003,
+      "budget": 60,
+      "baseline": "abstained",
+      "fallback": "abstained_budget",
+      "used": 56
+    },
+    {
+      "seed": 75003,
+      "budget": 120,
+      "baseline": "abstained",
+      "fallback": "verified",
+      "used": 97
+    },
+    {
+      "seed": 75003,
+      "budget": 300,
+      "baseline": "abstained",
+      "fallback": "verified",
+      "used": 97
+    },
+    {
+      "seed": 27899,
+      "budget": 60,
+      "baseline": "abstained",
+      "fallback": "abstained_budget",
+      "used": 56
+    },
+    {
+      "seed": 27899,
+      "budget": 120,
+      "baseline": "abstained",
+      "fallback": "verified",
+      "used": 97
+    },
+    {
+      "seed": 27899,
+      "budget": 300,
+      "baseline": "abstained",
+      "fallback": "verified",
+      "used": 97
+    },
+    {
+      "seed": 917003,
+      "budget": 60,
+      "baseline": "abstained",
+      "fallback": "abstained_budget",
+      "used": 56
+    },
+    {
+      "seed": 917003,
+      "budget": 120,
+      "baseline": "abstained",
+      "fallback": "verified",
+      "used": 97
+    },
+    {
+      "seed": 917003,
+      "budget": 300,
+      "baseline": "abstained",
+      "fallback": "verified",
+      "used": 97
+    }
+  ],
+  "totals": {
+    "60": {
+      "cases": 12,
+      "baseline": 0,
+      "verified": 0,
+      "abstained": 12
+    },
+    "120": {
+      "cases": 12,
+      "baseline": 0,
+      "verified": 12,
+      "abstained": 0
+    },
+    "300": {
+      "cases": 12,
+      "baseline": 0,
+      "verified": 12,
+      "abstained": 0
+    }
+  }
+}

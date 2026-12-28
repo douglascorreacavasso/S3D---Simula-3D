@@ -1,0 +1,21 @@
+#s3dCainOpen{margin:8px}
+#s3dCainDialog{width:min(850px,94vw);max-height:90vh;background:#102333;color:#e9f5ff;border:1px solid #5c9bbc88;border-radius:18px;padding:16px;overflow:auto;box-shadow:0 16px 60px #000c}
+#s3dCainDialog::backdrop{background:#040c15c9}
+#s3dCainDialog .sc-head{display:flex;justify-content:space-between;align-items:center;gap:10px}
+#s3dCainDialog .sc-hero{background:linear-gradient(140deg,#173e53,#1a3046);border:1px solid #5fc7dd55;border-radius:12px;padding:12px;margin:10px 0}
+#s3dCainDialog .sc-hero small{color:#83e7f1;font-weight:700;letter-spacing:.1em}
+#s3dCainDialog .sc-fields{display:grid;grid-template-columns:repeat(auto-fit,minmax(160px,1fr));gap:8px;margin:12px 0}
+#s3dCainDialog label{display:flex;flex-direction:column;gap:4px}
+#s3dCainDialog input,#s3dCainDialog select{width:100%;min-width:0;box-sizing:border-box;background:#152e40;color:#f1faff;border:1px solid #52718c;border-radius:7px;padding:7px}
+#s3dCainDialog button{border:1px solid #61a8c766;border-radius:8px;padding:8px 12px;color:#eafbff;background:linear-gradient(150deg,#22516d,#17364c);cursor:pointer}
+#s3dCainDialog button:hover:not(:disabled){border-color:#92f4ff;background:#2e718e}
+#s3dCainDialog button:disabled{opacity:.5;cursor:not-allowed}
+#s3dCainDialog button:focus-visible{outline:2px solid #8ff7ff;outline-offset:2px}
+#s3dCainDialog .sc-primary{color:#083149;background:linear-gradient(145deg,#9ef6ff,#4bd8e6);font-weight:700}
+#s3dCainDialog .sc-actions{display:flex;gap:7px;flex-wrap:wrap;margin:8px 0}
+#s3dCainDialog .sc-card{background:#102b3d;border:1px solid #4f96b866;border-radius:13px;padding:12px;margin:12px 0}
+#s3dCainDialog .sc-tags{display:flex;flex-wrap:wrap;gap:5px;margin-bottom:9px}
+#s3dCainDialog .sc-tags span{padding:4px 8px;border-radius:99px;background:#22445a;border:1px solid #467fa2}
+#s3dCainDialog details{border-top:1px solid #467fa244;padding:6px 0}
+#s3dCainDialog table{width:100%;font-size:12px}
+#s3dCainDialog #scStatus{color:#8beeff;font-weight:700}
