@@ -15,8 +15,9 @@ jobs:
       - uses: actions/setup-node@v4
         with:
           node-version: '22'
-      - run: node --test PROGRAMA/testes/teste_cain_experimentos.cjs PROGRAMA/testes/teste_cain_memoria.cjs
+      - run: node --test PROGRAMA/testes/teste_cain_experimentos.cjs PROGRAMA/testes/teste_cain_memoria.cjs PROGRAMA/testes/teste_cain_config.cjs
       - run: node PROGRAMA/testes/teste_simulacao.cjs
+      - run: node scripts/holdout-config-cain.cjs
   windows-experimental:
     runs-on: windows-latest
     timeout-minutes: 25
@@ -39,7 +40,7 @@ jobs:
         with:
           name: S3D-Experimental-Windows-candidate
           path: |
-            candidate-build/S3D-Experimental-Setup-0.1.1.exe
+            candidate-build/S3D-Experimental-Setup-0.1.2.exe
             candidate-build/build-receipt.json
             candidate-build/payload-manifest.json
             candidate-build/install-proof.json

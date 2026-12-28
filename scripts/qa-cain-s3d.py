@@ -46,10 +46,25 @@ try:
   assert sum(x['acertos'] for x in graph['arestas'].values())==1 and sum(x['erros'] for x in graph['arestas'].values())==1
   assert page.evaluate("localStorage.getItem('grafo-aprendizado:S3D-host-QA')")=='separate'
   assert page.evaluate("localStorage.getItem('s3d.cain-virtual-experiment-feedback.v1')")==legacy
+  # New concrete configuration: previously unseen, receiver-verified, then reload and generate again.
+  page.locator('#scConfigGoal').select_option('match');page.locator('#scConfigRun').click();page.locator('.sc-config-card').wait_for(timeout=20000)
+  first=page.locator('.sc-config-card').get_attribute('data-recipe');page.locator('.sc-config-card').get_by_role('button',name='Util',exact=True).click()
+  page.wait_for_function("(k)=>JSON.parse(localStorage.getItem(k)||'null')?.eventos.length===3",arg=graph_key)
+  page.reload(wait_until='domcontentloaded');page.locator('#s3dCainOpen').click();page.locator('#scConfigRun').click();page.locator('.sc-config-card').wait_for(timeout=20000)
+  second=page.locator('.sc-config-card').get_attribute('data-recipe');assert second!=first
+  assert first.split('/')[0]==second.split('/')[0] and first.split('/')[-1]==second.split('/')[-1]
+  # Existing native flow, explicit fallback only on native abstention; same analogy goal.
+  page.locator('#scGoal').select_option('transfer');page.locator('#scHorizon').fill('1');page.locator('#scFallback').check();page.locator('#scRun').click();page.locator('.sc-config-card').wait_for(timeout=20000)
+  assert 'Busca nativa absteve' in page.locator('#scStatus').inner_text()
+  assert page.locator('.sc-config-card').get_attribute('data-recipe') not in [first,second]
+  with page.expect_download() as config_dl:page.locator('.sc-config-card').get_by_role('button',name='Exportar recibo do experimento').click()
+  config_receipt=json.loads(Path(config_dl.value.path()).read_text(encoding='utf-8'));assert config_receipt['schema']=='s3d.cain-virtual-config/1' and config_receipt['goalResolved']=='transfer' and config_receipt['device'] is False
+  assert len(json.loads(page.evaluate("localStorage.getItem('s3d.cain-virtual-config-catalog.v1')")))==3
+  page.locator('#scFallback').uncheck()
   page.screenshot(path=str(out.with_suffix('.png')))
   page.locator('#scGoal').select_option('mixed');page.locator('#scHorizon').fill('1');page.locator('#scRun').click();page.wait_for_function("document.getElementById('scRun').disabled===false");assert page.locator('.sc-card').count()==0 and page.locator('#scStatus').inner_text().startswith('Absten')
   page.locator('#s3dCainDialog .sc-head button').click();assert page.locator('#s3dCainDialog').is_hidden()
-  proof={'baseline':count,'adaptive':count2,'blocked':0,'feedback':True,'graph_feedback':True,'graph_events':2,'graph_reload':True,'graph_dedup':True,'graph_isolated':True,'receipt':r['schema'],'errors':errors,'external_blocked':external,'posts_blocked':blocked};print(json.dumps(proof,ensure_ascii=True));out.write_text(json.dumps(proof,indent=2),encoding='utf-8');assert not errors and not blocked and all(x in {'me.kis.v2.scr.kaspersky-labs.com'} for x in external)
+  proof={'baseline':count,'adaptive':count2,'blocked':0,'feedback':True,'graph_feedback':True,'graph_events':2,'graph_reload':True,'graph_dedup':True,'graph_isolated':True,'novel_configurations':3,'native_fallback':True,'receipt':r['schema'],'errors':errors,'external_blocked':external,'posts_blocked':blocked};print(json.dumps(proof,ensure_ascii=True));out.write_text(json.dumps(proof,indent=2),encoding='utf-8');assert not errors and not blocked and all(x in {'me.kis.v2.scr.kaspersky-labs.com'} for x in external)
   browser.close()
 finally:
  if srv:srv.shutdown()
